@@ -11,6 +11,7 @@ from ..socket.output import OutputSocket
 from ..utils import yield_subgraph_nodes
 
 from .utils import do_segments_cross
+from ...translation import tr
 
 
 
@@ -535,7 +536,7 @@ class SupportOperations:
         except AttributeError:
 
             ### notify user of impossibility
-            set_status_message("No children to disconnect")
+            set_status_message(tr("No children to disconnect"))
 
         else:
 
@@ -555,7 +556,7 @@ class SupportOperations:
             self.signal_severance_of_removed_sockets()
 
             ### notify user of success
-            set_status_message("All children disconnected")
+            set_status_message(tr("All children disconnected"))
 
             ### indicate the change in the data and that the
             ### birdseye view state of window manager must have its
@@ -573,7 +574,7 @@ class SupportOperations:
         except AttributeError:
 
             ### notify user of impossibility
-            set_status_message("No parent to disconnect")
+            set_status_message(tr("No parent to disconnect"))
 
         else:
 
@@ -594,7 +595,7 @@ class SupportOperations:
             self.signal_severance_of_removed_sockets()
 
             ### notify user of success
-            set_status_message("Disconnected socket")
+            set_status_message(tr("Disconnected socket"))
 
             ### indicate the change in the data and that the
             ### birdseye view state of window manager must have its

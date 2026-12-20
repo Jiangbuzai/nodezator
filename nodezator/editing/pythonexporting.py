@@ -17,6 +17,7 @@ from ..our3rdlibs.userlogger import USER_LOGGER
 from ..our3rdlibs.behaviour import set_status_message
 
 from ..textman.viewer.main import view_text
+from ..translation import tr
 
 
 
@@ -73,7 +74,7 @@ def export_as_python():
     if filepath.suffix.lower() != ".py":
 
         create_and_show_dialog(
-            "File extension must be '.py'",
+            tr("File extension must be '.py'"),
             level_name='info',
         )
 
@@ -86,7 +87,7 @@ def export_as_python():
 
     ### set status message informing user
 
-    message = f"File succesfully exported as python script in {filepath}"
+    message = tr(f"File succesfully exported as python script in {filepath}")
     set_status_message(message)
 
 
@@ -119,8 +120,8 @@ def get_exported_python_code():
         ### log traceback in regular log and and user log
 
         msg = (
-            "An unexpected error ocurred while trying to export node"
-            " layout as python code."
+            tr("An unexpected error ocurred while trying to export node"
+            " layout as python code.")
         )
 
         logger.exception(msg)
@@ -129,9 +130,9 @@ def get_exported_python_code():
         ### notify the user via a dialog
 
         dialog_message = msg + (
-            " Check the user log for more info (on the graph/canvas, press"
+            tr(" Check the user log for more info (on the graph/canvas, press"
             " <Ctrl+Shift+j> or access the \"Help > Show user log\" option on"
-            " the menubar)."
+            " the menubar).")
         )
 
         create_and_show_dialog(dialog_message, level_name='error')

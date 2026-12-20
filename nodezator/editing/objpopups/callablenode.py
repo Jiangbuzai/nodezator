@@ -7,6 +7,8 @@ from functools import partialmethod
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...menu.main import MenuManager
 
 from .constants import (
@@ -29,18 +31,18 @@ class CallableNodePopupMenu(GeneralPopupCommands):
 
         mode_switching_submenu = {
 
-            "label": "Change mode to",
+            "label": tr("Change mode to"),
             "children": [
                 {
-                    "label": "Expanded signature",
+                    "label": tr("Expanded signature"),
                     "command": self.obj_to_expanded_signature,
                 },
                 {
-                    "label": "Collapsed signature",
+                    "label": tr("Collapsed signature"),
                     "command": self.obj_to_collapsed_signature,
                 },
                 {
-                    "label": "Callable",
+                    "label": tr("Callable"),
                     "command": self.obj_to_callable,
                 },
             ],
@@ -54,13 +56,13 @@ class CallableNodePopupMenu(GeneralPopupCommands):
         for obj_data in (
             mode_switching_submenu,
             {
-                "label": "View main callable info",
+                "label": tr("View main callable info"),
                 "key_text": "Shift+i",
                 "icon": "python_viewing",
                 "command": self.view_callable_info,
             },
             {
-                "label": "View node script",
+                "label": tr("View node script"),
                 "key_text": "i",
                 "icon": "python_viewing",
                 "command": self.view_node_script,
@@ -94,7 +96,7 @@ class CallableNodePopupMenu(GeneralPopupCommands):
         for obj_data in (
             mode_switching_submenu,
             {
-                "label": "Get source info",
+                "label": tr("Get source info"),
                 "key_text": "i",
                 "icon": "python_viewing",
                 "command": self.get_node_info,

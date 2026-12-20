@@ -35,3 +35,35 @@ NOTO_SANS_ITALIC_FONT_PATH = str(FONTS_DIR / "noto_sans_italic.ttf")
 NOTO_SANS_MONO_MEDIUM_FONT_HEIGHT = 22
 
 NOTO_SANS_MONO_MEDIUM_FONT_PATH = str(FONTS_DIR / "noto_sans_mono_medium.ttf")
+
+
+### Simplified Chinese font support
+###
+### When the chosen interface language is Simplified Chinese,
+### all text fonts are replaced by a bundled CJK font (the
+### Noto Sans SC variable font, licensed under the SIL Open
+### Font License), since the default Latin fonts have no
+### glyphs for Chinese characters. The icon font is kept
+### unchanged because its glyphs are custom icons.
+
+def _language_is_chinese():
+
+    try:
+        from ..userprefsman.main import USER_PREFS
+
+        return USER_PREFS.get("LANGUAGE") == "简体中文"
+
+    except Exception:
+        return False
+
+
+CJK_FONT_PATH = str(FONTS_DIR / "noto_sans_sc_cjk.ttf")
+
+if _language_is_chinese():
+
+    ENC_SANS_BOLD_FONT_PATH = CJK_FONT_PATH
+    FIRA_MONO_BOLD_FONT_PATH = CJK_FONT_PATH
+    NOTO_SANS_REGULAR_FONT_PATH = CJK_FONT_PATH
+    NOTO_SANS_BOLD_FONT_PATH = CJK_FONT_PATH
+    NOTO_SANS_ITALIC_FONT_PATH = CJK_FONT_PATH
+    NOTO_SANS_MONO_MEDIUM_FONT_PATH = CJK_FONT_PATH

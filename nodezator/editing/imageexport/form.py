@@ -79,6 +79,7 @@ from ...widget.colorbutton import ColorButton
 from ...widget.checkbutton import CheckButton
 
 from ...widget.optiontray.main import OptionTray
+from ...translation import tr
 
 
 
@@ -103,7 +104,7 @@ BUTTON_SETTINGS = {
 
 NEW_IMAGEPATH_CAPTION = (
     t.editing.image_export_form.pick_new_path
-) + " (.html/.svg/.png)"
+) + tr(" (.html/.svg/.png)")
 
 
 ### class definition
@@ -245,7 +246,7 @@ class ImageExportForm(Object2D):
         ### instantiate widgets for image type
 
         image_type_label = Object2D.from_surface(
-            render_text("Image type:", **TEXT_SETTINGS),
+            render_text(tr("Image type:"), **TEXT_SETTINGS),
             coordinates_name="topleft",
             coordinates_value=topleft,
         )
@@ -466,7 +467,7 @@ class ImageExportForm(Object2D):
         if suffix not in (".svg", ".html", ".png"):
 
             create_and_show_dialog(
-                "File extension must be '.html', '.svg' or '.png'",
+                tr("File extension must be '.html', '.svg' or '.png'"),
                 level_name='info',
             )
 

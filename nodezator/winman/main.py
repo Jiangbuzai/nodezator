@@ -64,6 +64,8 @@ from ..memoryman import free_up_memory
 from ..editing.main import EditingAssistant
 from ..graphman.main import GraphManager
 
+from ..editing.graphcontrolpanel import GraphControlPanel
+
 from ..graphman.nodepacksissues import (
     get_formatted_local_node_packs,
     get_formatted_installed_node_packs,
@@ -92,6 +94,7 @@ from .label import MonitorLabelSetup
 from .switch import setup_switches
 
 from .fileop import FileOperations
+from ..translation import tr
 
 
 
@@ -162,6 +165,9 @@ class WindowManager(
 
         GraphManager()
         EditingAssistant()
+
+        ### floating panel to control execution of multiple graphs
+        self.graph_control_panel = GraphControlPanel()
 
         self.splash_screen = SplashScreen()
 
@@ -242,14 +248,16 @@ class WindowManager(
                 except NODE_PACK_ERRORS as err:
 
                     message = (
-                        "One of the provided local node packs"
-                        " presented the following issue:"
-                        f" {err}; what would you like to do?"
+                        tr(
+                            "One of the provided local node packs"
+                            " presented the following issue:"
+                            " {}; what would you like to do?"
+                        ).format(err)
                     )
 
                     buttons = (
-                        ("Select replacement/new path", "select"),
-                        ("Cancel loading file", None),
+                        (tr("Select replacement/new path"), "select"),
+                        (tr("Cancel loading file"), None),
                     )
 
                     answer = create_and_show_dialog(
@@ -261,7 +269,7 @@ class WindowManager(
                     if answer == "select":
 
                         result = select_paths(
-                            caption="Select replacement/new path for local node pack"
+                            caption=tr("Select replacement/new path for local node pack")
                         )
 
                         if result:
@@ -327,12 +335,12 @@ class WindowManager(
                 check_installed_node_packs(installed_node_packs)
             except NODE_PACK_ERRORS as err:
 
-                message = (
+                message = tr(
                     "One of the provided node packs"
                     " (the ones supposed to be installed)"
                     " presented the following issue:"
-                    f" {err}; aborting loading file now"
-                )
+                    " {}; aborting loading file now"
+                ).format(err)
 
                 create_and_show_dialog(message, level_name='error')
 
@@ -576,7 +584,7 @@ class WindowManager(
         self.put_path_on_caption(path_str)
 
         ### also display loaded path on statusbar
-        set_status_message("loaded {}".format(path_str))
+        set_status_message(tr("loaded {}").format(path_str))
 
     def put_path_on_caption(self, path_str):
         """Update caption with custom formated title.

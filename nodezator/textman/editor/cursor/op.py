@@ -145,6 +145,7 @@ class GeneralOperations:
         """Perform update routines."""
         self.clamp_cursor_horizontally()
         self.syntax_highlighting_routine()
+        self.update_pending_paste()
 
     def clamp_cursor_horizontally(self):
         """Keep cursor on the editing area horizontally.
@@ -230,6 +231,10 @@ class GeneralOperations:
             ### draw line
             line.draw_colliding(EDITING_AREA_RECT)
 
+            ### draw selection highlight over the line
+            ### (if the line is within the selection)
+            self.draw_selection_on_line(line, lineno - 1)
+
             ### draw line's number
 
             ## use the x coordinate from where we blit
@@ -292,6 +297,9 @@ class GeneralOperations:
         """Assign normal mode behaviour to event handling."""
         ### store name of current mode
         mode_name = self.get_mode()
+
+        ### cancel any selection
+        self.clear_selection()
 
         ### change mode to normal mode by assigning the
         ### respective handle_input behaviour

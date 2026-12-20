@@ -2,6 +2,8 @@
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...menu.main import MenuManager
 
 from .constants import GeneralPopupCommands
@@ -28,7 +30,7 @@ class ProxyNodePopupMenu(GeneralPopupCommands):
         data_node_menu_list.insert(
             0,
             {
-                "label": "Edit title",
+                "label": tr("Edit title"),
                 "key_text": "t",
                 "icon": "pencil",
                 "command": self.edit_node_title,

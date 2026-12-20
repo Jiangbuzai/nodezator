@@ -12,6 +12,7 @@ from pygame.locals import (
     TEXTINPUT,
     KEYDOWN,
     KEYUP,
+    MOUSEBUTTONDOWN,
     MOUSEBUTTONUP,
     MOUSEMOTION,
     ### keys
@@ -22,11 +23,19 @@ from pygame.locals import (
     K_DELETE,
     K_LEFT,
     K_RIGHT,
+    K_UP,
+    K_DOWN,
     K_HOME,
     K_END,
     K_LSHIFT,
     K_RSHIFT,
     KMOD_SHIFT,
+    K_a,
+    K_c,
+    K_x,
+    K_v,
+    K_z,
+    K_y,
     K_e,
     KMOD_CTRL,
 )
@@ -122,7 +131,32 @@ class IntFloatModes(Object2D):
             ### if valid text is input, add it
 
             elif event.type == TEXTINPUT and event.text in ALLOWED_CHARS:
+
+                ## if this text input is the clipboard
+                ## contents delivered by the OS after
+                ## Ctrl+V, cancel our own pending paste
+                if self._paste_countdown:
+                    self._paste_countdown = 0
+                    self._paste_text_cache = ""
+
                 self.cursor.add_text(event.text)
+
+            ### mouse button pressed inside the widget:
+            ### place caret / start selection
+
+            elif event.type == MOUSEBUTTONDOWN:
+
+                if event.button == 1 and self.rect.collidepoint(event.pos):
+                    self.cursor.handle_click(event.pos)
+                    self.keyboard_edition_draw()
+
+            ### dragging extends selection
+
+            elif event.type == MOUSEMOTION:
+
+                if self.cursor.dragging:
+                    self.cursor.handle_drag(event.pos)
+                    self.keyboard_edition_draw()
 
             elif event.type == KEYUP:
 
@@ -138,22 +172,31 @@ class IntFloatModes(Object2D):
 
             elif event.type == KEYDOWN:
 
+                ## shift pressed extends selection
+                shift = bool(event.mod & KMOD_SHIFT)
+
                 ### move cursor
 
                 if event.key == K_LEFT:
-                    self.cursor.go_left()
+                    self.cursor.go_left(extend=shift)
 
                 elif event.key == K_RIGHT:
-                    self.cursor.go_right()
+                    self.cursor.go_right(extend=shift)
+
+                elif event.key == K_UP and shift:
+                    self.cursor.go_to_beginning(extend=True)
+
+                elif event.key == K_DOWN and shift:
+                    self.cursor.go_to_end(extend=True)
 
                 ### snap cursor to different edges of
                 ### line
 
                 elif event.key == K_HOME:
-                    self.cursor.go_to_beginning()
+                    self.cursor.go_to_beginning(extend=shift)
 
                 elif event.key == K_END:
-                    self.cursor.go_to_end()
+                    self.cursor.go_to_end(extend=shift)
 
                 ### remove characters
 
@@ -168,10 +211,32 @@ class IntFloatModes(Object2D):
                 elif event.key == K_DELETE:
                     self.cursor.delete_under()
 
-                ### enable expanded view
+                ### clipboard & undo/redo shortcuts
 
-                elif event.key == K_e and event.mod & KMOD_CTRL:
-                    self.enable_expanded_view()
+                elif event.mod & KMOD_CTRL:
+
+                    if event.key == K_a:
+                        self.cursor.select_all()
+
+                    elif event.key == K_c:
+                        self.copy_selection()
+
+                    elif event.key == K_x:
+                        self.cut_selection()
+
+                    elif event.key == K_v:
+                        self.paste_from_clipboard(deferred=True)
+
+                    elif event.key == K_z:
+                        self.cursor.undo()
+
+                    elif event.key == K_y:
+                        self.cursor.redo()
+
+                    ### enable expanded view
+
+                    elif event.key == K_e:
+                        self.enable_expanded_view()
 
 
             ### releasing either the left or right button
@@ -180,6 +245,9 @@ class IntFloatModes(Object2D):
             ### expanded view and resumes the edition
 
             elif event.type == MOUSEBUTTONUP:
+
+                if event.button == 1:
+                    self.cursor.handle_release()
 
                 if event.button in (1, 3):
 
@@ -200,6 +268,7 @@ class IntFloatModes(Object2D):
         """Update widget state in keyboard edition mode."""
         self.update_behind()
         self.cursor.update()
+        self._update_pending_paste()
 
     def keyboard_edition_draw(self):
         """Draw objects in keyboard edition mode.

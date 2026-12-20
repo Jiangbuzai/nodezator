@@ -8,6 +8,8 @@ from pygame.math import Vector2
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...pygamesetup import SCREEN_RECT
 
 from ...ourstdlibs.collections.general import CallList
@@ -186,7 +188,7 @@ class TextViewer(TextPreparation, Operations):
             padding=2,
         )
 
-        caption_text = render_text(text="Text Viewer", **CAPTION_TEXT_KWARGS)
+        caption_text = render_text(text=tr("Text Viewer"), **CAPTION_TEXT_KWARGS)
 
         self.caption = Object2D.from_surface(
             combine_surfaces(

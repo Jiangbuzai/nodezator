@@ -65,6 +65,7 @@ from ...dialog import create_and_show_dialog
 
 ## class extension
 from .subforms import SubformCreation
+from ...translation import tr
 
 
 
@@ -533,16 +534,16 @@ class WidgetPicker(Object2D, SubformCreation):
 
         except Exception as err:
 
-            msg = "It seems the values provided for the widget aren't valid."
+            msg = tr("It seems the values provided for the widget aren't valid.")
 
             logger.exception(msg)
             USER_LOGGER.exception(msg)
 
             dialog_msg = msg + (
-                " If you wish to proceed, please, fix the values."
+                tr(" If you wish to proceed, please, fix the values."
                 " The details of the error can be seen on the user log"
                 " (on the graph/canvas, press <Ctrl+Shift+j> or access"
-                " the \"Help > Show user log\" option on the menubar)."
+                " the \"Help > Show user log\" option on the menubar).")
             )
 
             create_and_show_dialog(dialog_msg, level_name='error')

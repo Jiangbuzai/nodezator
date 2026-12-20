@@ -4,6 +4,8 @@ from contextlib import suppress
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...loopman.exception import ContinueLoopException
 
 from ...ourstdlibs.behaviour import get_suppressing_callable
@@ -18,17 +20,17 @@ class GeneralPopupCommands:
 
             cls.SINGLE_COMMANDS = [
                 {
-                    "label": "Move",
+                    "label": tr("Move"),
                     "icon": "moving",
                     "command": self.move_obj,
                 },
                 {
-                    "label": "Duplicate",
+                    "label": tr("Duplicate"),
                     "icon": "duplication",
                     "command": self.duplicate_obj,
                 },
                 {
-                    "label": "Delete",
+                    "label": tr("Delete"),
                     "icon": "delete",
                     "command": self.delete_obj,
                 },
@@ -36,7 +38,7 @@ class GeneralPopupCommands:
 
             cls.NODE_ONLY_SINGLE_COMMANDS = cls.SINGLE_COMMANDS + [
                 {
-                    "label": "Comment/uncomment",
+                    "label": tr("Comment/uncomment"),
                     "icon": "hash",
                     "command": (self.toggle_commenting_state_of_node),
                 }
@@ -45,7 +47,7 @@ class GeneralPopupCommands:
             cls.COLLECTIVE_COMMANDS = [
                 {"label": "---"},
                 {
-                    "label": "Move selected",
+                    "label": tr("Move selected"),
                     "key_text": "g",
                     "icon": "moving",
                     "command": get_suppressing_callable(
@@ -54,7 +56,7 @@ class GeneralPopupCommands:
                     ),
                 },
                 {
-                    "label": "Duplicate selected",
+                    "label": tr("Duplicate selected"),
                     "key_text": "Ctrl+d",
                     "icon": "duplication",
                     "command": get_suppressing_callable(
@@ -63,7 +65,7 @@ class GeneralPopupCommands:
                     ),
                 },
                 {
-                    "label": "Delete selected",
+                    "label": tr("Delete selected"),
                     "key_text": "Delete",
                     "icon": "delete",
                     "command": APP_REFS.ea.remove_selected,
@@ -72,7 +74,7 @@ class GeneralPopupCommands:
 
             cls.NODE_INCLUSIVE_COLLECTIVE_COMMANDS = cls.COLLECTIVE_COMMANDS + [
                 {
-                    "label": "Comment/uncomment selected",
+                    "label": tr("Comment/uncomment selected"),
                     "key_text": "Shift+#",
                     "icon": "hash",
                     "command": (APP_REFS.ea.comment_uncomment_selected_nodes),

@@ -23,18 +23,29 @@ from pygame.locals import (
     TEXTINPUT,
     KEYUP,
     KEYDOWN,
+    MOUSEBUTTONDOWN,
     MOUSEBUTTONUP,
+    MOUSEMOTION,
     ## keys
     K_BACKSPACE,
     K_DELETE,
     KMOD_CTRL,
+    KMOD_SHIFT,
     K_LEFT,
     K_RIGHT,
+    K_UP,
+    K_DOWN,
     K_HOME,
     K_END,
     K_ESCAPE,
     K_RETURN,
     K_KP_ENTER,
+    K_a,
+    K_c,
+    K_x,
+    K_v,
+    K_z,
+    K_y,
     K_t,
 )
 
@@ -80,8 +91,10 @@ from ..colorsman.colors import (
 
 from ..textman.entryedition.cursor import EntryCursor
 
+from .entryediting import EntryEditingMixin
 
-class LiteralEntry(Object2D):
+
+class LiteralEntry(EntryEditingMixin, Object2D):
     """Entry widget to hold a python literal."""
 
     def __init__(
@@ -216,6 +229,9 @@ class LiteralEntry(Object2D):
             get_contrasting_bw(background_color),
         )
 
+        ### selection/clipboard state
+        self._init_selection_state()
+
         ### update the surface of the widget
         self.update_image()
 
@@ -314,7 +330,32 @@ class LiteralEntry(Object2D):
             ### if text is input, add it
 
             elif event.type == TEXTINPUT:
+
+                ## if this text input is the clipboard
+                ## contents delivered by the OS after
+                ## Ctrl+V, cancel our own pending paste
+                if self._paste_countdown:
+                    self._paste_countdown = 0
+                    self._paste_text_cache = ""
+
                 self.cursor.add_text(event.text)
+
+            ### mouse button pressed inside the widget:
+            ### place caret / start selection
+
+            elif event.type == MOUSEBUTTONDOWN:
+
+                if event.button == 1 and self.rect.collidepoint(event.pos):
+                    self.cursor.handle_click(event.pos)
+                    self.draw_focused()
+
+            ### dragging with button pressed extends selection
+
+            elif event.type == MOUSEMOTION:
+
+                if self.cursor.dragging:
+                    self.cursor.handle_drag(event.pos)
+                    self.draw_focused()
 
             elif event.type == KEYUP:
 
@@ -332,22 +373,35 @@ class LiteralEntry(Object2D):
                 if event.key in (K_ESCAPE, K_RETURN, K_KP_ENTER):
                     pass
 
-                ### move cursor
-
+                ## whether shift is pressed (extends selection)
                 elif event.key == K_LEFT:
-                    self.cursor.go_left()
+                    self.cursor.go_left(
+                        extend=bool(event.mod & KMOD_SHIFT)
+                    )
 
                 elif event.key == K_RIGHT:
-                    self.cursor.go_right()
+                    self.cursor.go_right(
+                        extend=bool(event.mod & KMOD_SHIFT)
+                    )
+
+                elif event.key == K_UP and event.mod & KMOD_SHIFT:
+                    self.cursor.go_to_beginning(extend=True)
+
+                elif event.key == K_DOWN and event.mod & KMOD_SHIFT:
+                    self.cursor.go_to_end(extend=True)
 
                 ### snap cursor to different edges of
                 ### line
 
                 elif event.key == K_HOME:
-                    self.cursor.go_to_beginning()
+                    self.cursor.go_to_beginning(
+                        extend=bool(event.mod & KMOD_SHIFT)
+                    )
 
                 elif event.key == K_END:
-                    self.cursor.go_to_end()
+                    self.cursor.go_to_end(
+                        extend=bool(event.mod & KMOD_SHIFT)
+                    )
 
                 ### remove characters
 
@@ -367,6 +421,24 @@ class LiteralEntry(Object2D):
                     if event.key == K_t:
                         self.edit_on_text_editor()
 
+                    elif event.key == K_a:
+                        self.cursor.select_all()
+
+                    elif event.key == K_c:
+                        self.copy_selection()
+
+                    elif event.key == K_x:
+                        self.cut_selection()
+
+                    elif event.key == K_v:
+                        self.paste_from_clipboard(deferred=True)
+
+                    elif event.key == K_z:
+                        self.cursor.undo()
+
+                    elif event.key == K_y:
+                        self.cursor.redo()
+
                     ### in all other scenarios, the event
                     ### must be ignored, since the
                     ### combination of ctrl key and other
@@ -381,6 +453,9 @@ class LiteralEntry(Object2D):
             ### resumes the edition
 
             elif event.type == MOUSEBUTTONUP:
+
+                if event.button == 1:
+                    self.cursor.handle_release()
 
                 if event.button in (1, 3):
 
@@ -420,6 +495,7 @@ class LiteralEntry(Object2D):
         """Update widget state."""
         self.update_behind()
         self.cursor.update()
+        self._update_pending_paste()
 
     def draw_focused(self):
         """Draw objects.
@@ -480,10 +556,18 @@ class LiteralEntry(Object2D):
             set_text_input_rect(self.rect.move(0, 20))
 
         ### align line topleft with self.rect.topleft and
-        ### move cursor to the end of the contents
+        ### position the cursor (at the clicked position,
+        ### when available, or at the end of the contents)
 
         self.cursor.line.rect.topleft = self.rect.topleft
-        self.cursor.go_to_end()
+
+        pos = getattr(event, "pos", None)
+
+        if pos is not None:
+            self.cursor.handle_click(pos)
+            self.cursor.dragging = False
+        else:
+            self.cursor.go_to_end()
 
         ### store topleft left position for later
         ### reference if needed

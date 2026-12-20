@@ -26,6 +26,8 @@ from os import linesep
 
 from ..config import APP_REFS
 
+from ..translation import tr
+
 from ..pygamesetup import SCREEN_RECT
 
 from ..logman.main import get_new_logger
@@ -67,7 +69,7 @@ logger = get_new_logger(__name__)
 ### map associating node "commented_out" states to
 ### corresponding actions performed
 
-ACTION_DESCRIPTION_MAP = {True: "commented out", False: "uncommented"}
+ACTION_DESCRIPTION_MAP = {True: tr("commented out"), False: tr("uncommented")}
 
 
 ### utility functions
@@ -157,8 +159,10 @@ class DataHandling:
 
             create_and_show_dialog(
                 (
-                    "A node must be selected for the source"
-                    " info to be displayed."
+                    tr(
+                        "A node must be selected for the source"
+                        " info to be displayed."
+                    )
                 ),
                 level_name='info',
             )
@@ -176,9 +180,11 @@ class DataHandling:
 
             create_and_show_dialog(
                 (
-                    "The source/info viewing feature does not"
-                    " apply to text blocks, data nodes or"
-                    " redirect nodes"
+                    tr(
+                        "The source/info viewing feature does not"
+                        " apply to text blocks, data nodes or"
+                        " redirect nodes"
+                    )
                 ),
                 level_name='info',
             )
@@ -268,8 +274,10 @@ class DataHandling:
 
             create_and_show_dialog(
                 (
-                    "The active selection must be a text block"
-                    " or data node for its text to be edited."
+                    tr(
+                        "The active selection must be a text block"
+                        " or data node for its text to be edited."
+                    )
                 ),
                 level_name='info',
             )
@@ -293,7 +301,7 @@ class DataHandling:
         ### such in the status bar
 
         if edited_text is None:
-            set_status_message("Cancelled editing text of text block.")
+            set_status_message(tr("Cancelled editing text of text block."))
 
         ### if the edited text is equal to the original
         ### one, we do nothing besides indicating such
@@ -302,7 +310,7 @@ class DataHandling:
         elif edited_text == text:
 
             set_status_message(
-                "Text of text block wasn't updated, since text didn't change"
+                tr("Text of text block was not updated, since text did not change")
             )
 
         else:
@@ -318,7 +326,7 @@ class DataHandling:
             APP_REFS.ea.must_update_birdseye_view_objects = True
 
             ## indicate finished action in status bar
-            set_status_message('Text of text block was edited.')
+            set_status_message(tr("Text of text block was edited."))
 
             ## rebuild the surface of the text block
             text_block.rebuild_surf()
@@ -365,8 +373,10 @@ class DataHandling:
 
             create_and_show_dialog(
                 (
-                    "In order to comment/uncomment selected"
-                    " nodes at least one must be selected"
+                    tr(
+                        "In order to comment/uncomment selected"
+                        " nodes at least one must be selected"
+                    )
                 ),
                 level_name='info',
             )
@@ -430,7 +440,7 @@ class DataHandling:
         )
 
         ## build a message with the actions
-        message = "Nodes were {}.".format(actions)
+        message = tr("Nodes were {}.").format(actions)
 
         ## finally display the message in the status bar
         set_status_message(message)
@@ -440,7 +450,7 @@ class DataHandling:
         view_text(
             USER_LOGGER.contents,
             syntax_highlighting="user_log",
-            header_text="User log",
+            header_text=tr("User log"),
             index_to_jump_to=-1,
         )
 
@@ -448,7 +458,7 @@ class DataHandling:
 
         view_text(
             text=linesep.join(APP_REFS.custom_stdout_lines),
-            header_text="Text from custom stdout",
+            header_text=tr("Text from custom stdout"),
             general_text_settings="custom_stdout",
             index_to_jump_to=-1,
         )

@@ -6,13 +6,21 @@ from pygame.locals import (
     QUIT,
     TEXTINPUT,
     KEYDOWN,
+    MOUSEBUTTONDOWN,
     MOUSEBUTTONUP,
+    MOUSEMOTION,
     K_ESCAPE,
     K_BACKSPACE,
     K_RETURN,
     K_KP_ENTER,
     K_TAB,
     KMOD_CTRL,
+    K_a,
+    K_c,
+    K_v,
+    K_x,
+    K_y,
+    K_z,
     K_UP,
     K_DOWN,
     K_LEFT,
@@ -44,6 +52,8 @@ from .....userprefsman.main import USER_PREFS
 
 from .....htsl.main import open_htsl_link
 
+from .....textman.clipboard import paste_text
+
 from ...constants import NUMBER_OF_VISIBLE_LINES, EDITING_AREA_RECT
 
 from ...line import Line
@@ -67,9 +77,35 @@ class InsertMode:
             ### if text is input, add such text
 
             elif event.type == TEXTINPUT:
+
+                ## if this text input is the clipboard
+                ## contents delivered by the OS after
+                ## Ctrl+V, cancel our own pending paste
+                if self._paste_countdown:
+                    self._paste_countdown = 0
+                    self._paste_text_cache = ""
+
                 self.add_text(event.text)
 
+            ### mouse button pressed: place caret / start
+            ### selection (drag or double-click word select)
+
+            elif event.type == MOUSEBUTTONDOWN:
+
+                if event.button == 1:
+                    self.handle_editor_mouse_down(event)
+
+            ### dragging extends selection
+
+            elif event.type == MOUSEMOTION:
+
+                if self.sel_dragging:
+                    self.handle_editor_mouse_motion(event)
+
             elif event.type == KEYDOWN:
+
+                ## whether shift is pressed (extends selection)
+                shift = bool(event.mod & KMOD_SHIFT)
 
                 ### show help text for text editor
                 ### according to text editor behavior
@@ -112,6 +148,9 @@ class InsertMode:
 
                 elif event.key == K_ESCAPE:
 
+                    ## cancel any selection
+                    self.clear_selection()
+
                     ## if the text editor behavior is set
                     ## to be vim-like, exit insert mode
                     ## and update cursor position;
@@ -119,18 +158,69 @@ class InsertMode:
                     if USER_PREFS["TEXT_EDITOR_BEHAVIOR"] == "vim-like":
                         self.enable_normal_mode()
 
-                ### move cursor
+                ### shortcuts with the ctrl key
+                ###
+                ### (note: Ctrl+V both starts text input paste
+                ### handling and, if the OS doesn't deliver the
+                ### clipboard text as TEXTINPUT, performs a
+                ### deferred paste by itself)
+
+                elif event.mod & KMOD_CTRL:
+
+                    if event.key == K_a:
+                        self.select_all()
+
+                    elif event.key == K_c:
+                        self.copy_selection()
+
+                    elif event.key == K_x:
+                        self.cut_selection()
+
+                    elif event.key == K_v:
+                        self.paste_clipboard(deferred=True)
+
+                    elif event.key == K_z:
+                        self.undo()
+
+                    elif event.key == K_y:
+                        self.redo()
+
+                    ### ignore other ctrl combos, since the
+                    ### combination of ctrl key and other
+                    ### keys doesn't produce characters
+                    ### of our interest (only strings like
+                    ### '\x08', etc.)
+                    else:
+                        pass
+
+                ### move cursor (with shift: extend selection)
 
                 elif event.key == K_UP:
+                    if shift:
+                        self.start_or_extend_selection()
+                    else:
+                        self.clear_selection()
                     self.go_up_ins()
 
                 elif event.key == K_DOWN:
+                    if shift:
+                        self.start_or_extend_selection()
+                    else:
+                        self.clear_selection()
                     self.go_down_ins()
 
                 elif event.key == K_LEFT:
+                    if shift:
+                        self.start_or_extend_selection()
+                    else:
+                        self.clear_selection()
                     self.go_left_ins()
 
                 elif event.key == K_RIGHT:
+                    if shift:
+                        self.start_or_extend_selection()
+                    else:
+                        self.clear_selection()
                     self.go_right_ins()
 
                 ### delete methods
@@ -176,32 +266,36 @@ class InsertMode:
                     ### uses
                     self.add_text(" " * 4)
 
-                ### ignore event if ctrl key is pressed
-                ### since the combination of ctrl key and
-                ### other keys doesn't produce characters
-                ### of our interest (only strings like
-                ### '\x08', etc.)
-                elif event.mod & KMOD_CTRL:
-                    pass
-
                 ### snap cursor to different edges of
                 ### text
 
                 elif event.key == K_HOME:
 
-                    if KMOD_SHIFT & event.mod:
-                        self.go_to_top_ins()
+                    if shift:
+                        self.start_or_extend_selection()
+                        self.go_to_line_start_ins()
 
                     else:
-                        self.go_to_line_start_ins()
+                        self.clear_selection()
+
+                        if USER_PREFS["TEXT_EDITOR_BEHAVIOR"] == "default":
+                            self.go_to_line_start_ins()
+                        else:
+                            self.go_to_top_ins()
 
                 elif event.key == K_END:
 
-                    if KMOD_SHIFT & event.mod:
-                        self.go_to_bottom_ins()
+                    if shift:
+                        self.start_or_extend_selection()
+                        self.go_to_line_end_ins()
 
                     else:
-                        self.go_to_line_end_ins()
+                        self.clear_selection()
+
+                        if USER_PREFS["TEXT_EDITOR_BEHAVIOR"] == "default":
+                            self.go_to_line_end_ins()
+                        else:
+                            self.go_to_bottom_ins()
 
                 ### jump a page up or down (a page is the
                 ### number of lines which fits the editing
@@ -209,42 +303,68 @@ class InsertMode:
 
                 elif event.key == K_PAGEUP:
 
-                    if KMOD_SHIFT & event.mod:
+                    if shift:
+                        self.start_or_extend_selection()
                         self.go_to_top_ins()
 
                     else:
+                        self.clear_selection()
                         self.jump_page_up_ins()
 
                 elif event.key == K_PAGEDOWN:
 
-                    if KMOD_SHIFT & event.mod:
+                    if shift:
+                        self.start_or_extend_selection()
                         self.go_to_bottom_ins()
 
                     else:
+                        self.clear_selection()
                         self.jump_page_down_ins()
 
             elif event.type == MOUSEBUTTONUP:
 
                 if event.button == 1:
-                    self.te.mouse_release_action(event.pos)
+
+                    was_dragging = self.sel_dragging
+                    self.handle_editor_mouse_up(event)
+
+                    if not was_dragging:
+                        self.te.mouse_release_action(event.pos)
 
                 ### jump many lines up or down by using
                 ### the mousewheel
 
                 elif event.button == 4:
+                    self.clear_selection()
                     self.go_many_up_ins()
 
                 elif event.button == 5:
+                    self.clear_selection()
                     self.go_many_down_ins()
 
-    def add_text(self, text):
+    def add_text(self, text, push_undo=True):
         """Add text to current position of cursor in line.
 
         Parameters
         ==========
         text (string)
             characters to be added.
+        push_undo (boolean)
+            whether to store an undo snapshot before
+            modifying the text (internal callers which
+            perform multiple related edits, like pasting
+            multi-line text, push a single snapshot
+            themselves).
         """
+        ### if there's a selection, replace it (delete it
+        ### first; delete_selection stores undo snapshot)
+        if self.has_selection():
+            self.delete_selection()
+            push_undo = False
+
+        if push_undo:
+            self.push_undo_snapshot()
+
         ### reference the current line locally
         current_line = self.lines[self.row]
 
@@ -272,7 +392,17 @@ class InsertMode:
         above the cursor (if there's one), as if eliminating
         a line separator from the text. If there's no line
         above the current one, then nothing is done.
+
+        If there's a selection, it is deleted instead.
         """
+        ### if there's a selection, delete it
+        if self.has_selection():
+            self.delete_selection()
+            return
+
+        ### store undo snapshot
+        self.push_undo_snapshot()
+
         ### if there is a character before the cursor
         ### (when cursor is currently in a column higher
         ### than 0), we delete such character
@@ -410,7 +540,17 @@ class InsertMode:
         to merge with the current line, as if eliminating a
         line separator from the text. If there's no line
         below the current one, then nothing is done.
+
+        If there's a selection, it is deleted instead.
         """
+        ### if there's a selection, delete it
+        if self.has_selection():
+            self.delete_selection()
+            return
+
+        ### store undo snapshot
+        self.push_undo_snapshot()
+
         ### if there's a character sitting at the column
         ### where the cursor is (the column where the cursor
         ### sits has a number lower than the character
@@ -521,8 +661,20 @@ class InsertMode:
             ### the editing area
             self.check_editing_area()
 
-    def break_line(self):
-        """Break current line in two where cursor stands."""
+    def break_line(self, push_undo=True):
+        """Break current line in two where cursor stands.
+
+        If there's a selection, it is deleted first.
+        """
+        ### if there's a selection, delete it (this stores
+        ### an undo snapshot)
+        if self.has_selection():
+            self.delete_selection()
+            push_undo = False
+
+        if push_undo:
+            self.push_undo_snapshot()
+
         ### reference current line locally
         current_line = self.lines[self.row]
 

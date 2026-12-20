@@ -19,6 +19,8 @@ from pygame.key import stop_text_input
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...pygamesetup import SERVICES_NS, SCREEN_RECT, blit_on_screen
 
 from ...dialog import create_and_show_dialog
@@ -163,7 +165,7 @@ class TextEditor(Object2D):
 
         ## instantiate and store buttons
 
-        for text in ("Ok", "Cancel"):
+        for text in (tr("Ok"), tr("Cancel")):
 
             # instantiate
 
@@ -227,7 +229,7 @@ class TextEditor(Object2D):
         title_obj = Object2D.from_surface(
             surface=(
                 render_text(
-                    "Text editor",
+                    tr("Text editor"),
                     ## text settings
                     font_height=ENC_SANS_BOLD_FONT_HEIGHT,
                     foreground_color=WINDOW_FG,
@@ -245,7 +247,7 @@ class TextEditor(Object2D):
         ### displaying extra info about user' actions
 
         self.statusbar = Label(
-            "Welcome to the text editor",
+            tr("Welcome to the text editor"),
             ## text settings
             font_height=FIRA_MONO_BOLD_FONT_HEIGHT,
             font_path=FIRA_MONO_BOLD_FONT_PATH,
@@ -609,15 +611,15 @@ class TextEditor(Object2D):
 
         except Exception as err:
 
-            log_message = "An unexpected error ocurred during text validation."
+            log_message = tr("An unexpected error ocurred during text validation.")
 
             logger.exception(log_message)
             USER_LOGGER.exception(log_message)
 
             dialog_message = log_message + (
-                " Check user log for more info (on the graph/canvas, press"
+                tr(" Check user log for more info (on the graph/canvas, press"
                 " <Ctrl+Shift+j> or access the \"Help > Show user log\""
-                " option on the menubar)."
+                " option on the menubar).")
             )
 
             create_and_show_dialog(dialog_message, level_name='error')
@@ -641,9 +643,9 @@ class TextEditor(Object2D):
 
                 create_and_show_dialog(
                     (
-                        "Text doesn't validate. Please, check whether text"
+                        tr("Text doesn't validate. Please, check whether text"
                         " being typed must meet specific requirements and"
-                        " ensure they are met."
+                        " ensure they are met.")
                     ),
                     level_name='info',
                 )

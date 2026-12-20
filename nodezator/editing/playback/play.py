@@ -28,6 +28,8 @@ from pygame.math import Vector2
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...appinfo import NATIVE_FILE_EXTENSION
 
 from ...pygamesetup import SERVICES_NS, SCREEN_RECT, blit_on_screen
@@ -169,7 +171,7 @@ class SessionPlayingForm(Object2D):
         caption_label = Object2D.from_surface(
             surface=(
                 render_text(
-                    text="Set and start session playing",
+                    text=tr("Set and start session playing"),
                     border_thickness=2,
                     border_color=(TEXT_SETTINGS["foreground_color"]),
                     **TEXT_SETTINGS,
@@ -192,7 +194,7 @@ class SessionPlayingForm(Object2D):
 
         new_file_label = Object2D.from_surface(
             surface=render_text(
-                text="File with input data to play:", **TEXT_SETTINGS
+                text=tr("File with input data to play:"), **TEXT_SETTINGS
             ),
             coordinates_name="topleft",
             coordinates_value=topleft,
@@ -205,7 +207,7 @@ class SessionPlayingForm(Object2D):
         topleft = new_file_label.rect.move(0, 5).bottomleft
 
         change_filepath_button = Button.from_text(
-            text="Change path",
+            text=tr("Change path"),
             command=self.change_filepath,
             coordinates_name="topleft",
             coordinates_value=topleft,
@@ -221,7 +223,7 @@ class SessionPlayingForm(Object2D):
         midleft = change_filepath_button.rect.move(5, 0).midright
 
         self.filepath_label = Label(
-            text="(no path selected)",
+            text=tr("(no path selected)"),
             name="input_data_path",
             max_width=485,
             ellipsis_at_end=False,
@@ -240,7 +242,7 @@ class SessionPlayingForm(Object2D):
         ### instantiate widgets for playback speed
 
         speed_label = Object2D.from_surface(
-            render_text("Speed (frames/second):", **TEXT_SETTINGS),
+            render_text(tr("Speed (frames/second):"), **TEXT_SETTINGS),
             coordinates_name="topleft",
             coordinates_value=topleft,
         )
@@ -323,7 +325,7 @@ class SessionPlayingForm(Object2D):
         ## start button
 
         self.start_button = Button.from_text(
-            text="Start playing session",
+            text=tr("Start playing session"),
             command=self.trigger_playing,
             **BUTTON_SETTINGS,
         )
@@ -350,7 +352,7 @@ class SessionPlayingForm(Object2D):
     def change_filepath(self):
         """Pick new path and update label using it."""
         ### pick new path
-        paths = select_paths(caption="Select session data file to play")
+        paths = select_paths(caption=tr("Select session data file to play"))
 
         ### if paths were given, there can only be one,
         ### it should be used as the new filepath
@@ -383,7 +385,7 @@ class SessionPlayingForm(Object2D):
         if APP_REFS.wip_lock:
 
             create_and_show_dialog(
-                "This feature is a work in progress.",
+                tr("This feature is a work in progress."),
                 level_name='info',
             )
 
@@ -535,10 +537,10 @@ class SessionPlayingForm(Object2D):
         """Treat data and, if valid, trigger session recording."""
         label_text = self.filepath_label.get()
 
-        if label_text == '(no path selected)':
+        if label_text == tr('(no path selected)'):
 
             create_and_show_dialog(
-                "Must select file with input data to start playing",
+                tr("Must select file with input data to start playing"),
                 level_name='info',
             )
 

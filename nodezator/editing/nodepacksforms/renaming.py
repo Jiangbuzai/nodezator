@@ -28,7 +28,7 @@ from pygame.math import Vector2
 
 from ...config import APP_REFS
 
-from ...translation import TRANSLATION_HOLDER as t
+from ...translation import TRANSLATION_HOLDER as t, tr
 
 from ...pygamesetup import SERVICES_NS, SCREEN_RECT, blit_on_screen
 
@@ -323,7 +323,7 @@ class NodePacksRenamingChangeForm(Object2D):
             if not node_packs:
 
                 create_and_show_dialog(
-                    "The file hasn't node packs linked for us to rename.",
+                    tr("The file hasn't node packs linked for us to rename."),
                     level_name='info',
                 )
 

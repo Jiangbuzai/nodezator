@@ -32,7 +32,7 @@ from pygame.draw import rect as draw_rect
 
 ### local imports
 
-from .translation import DIALOGS_MAP
+from .translation import DIALOGS_MAP, IS_CHINESE, tr
 
 from .pygamesetup import (
     SERVICES_NS,
@@ -374,7 +374,7 @@ class DialogManager(Object2D, LoopHolder):
         """
         ### determine a maximum width in characters for the
         ### text object(s) representing the message.
-        max_character_number = 110
+        max_character_number = 42 if IS_CHINESE else 110
 
         ### wrap the message text into lines of an specific
         ### width in characters
@@ -424,7 +424,7 @@ class DialogManager(Object2D, LoopHolder):
 
             self.buttons.append(
                 CachedTextObject(
-                    text="Dismiss",
+                    text=tr("Dismiss"),
                     text_settings=(NORMAL_BUTTON_SETTINGS),
                     value=None,
                 )

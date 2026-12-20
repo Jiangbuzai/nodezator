@@ -15,6 +15,8 @@ from pygame.draw import line as draw_line
 
 from ..config import APP_REFS
 
+from ..translation import tr
+
 from ..pygamesetup import SCREEN_RECT
 
 from ..dialog import create_and_show_dialog
@@ -137,7 +139,7 @@ class BirdsEyeViewHandling:
         ### create labels
 
         _caption_text_surf = (
-            render_text("Bird's Eye View", **LABEL_SETTINGS)
+            render_text(tr("Bird's Eye View"), **LABEL_SETTINGS)
         )
 
         self.birdseye_caption_label = (
@@ -153,7 +155,7 @@ class BirdsEyeViewHandling:
         )
 
         _instruction_text_surf = render_text(
-            "Hover with mouse pressed to move graph",
+            tr("Hover with mouse pressed to move graph"),
             **LABEL_SETTINGS,
         )
 
@@ -204,8 +206,10 @@ class BirdsEyeViewHandling:
 
             create_and_show_dialog(
                 (
-                    "The graph is empty, so we cannot enter"
-                    " bird's eye view mode."
+                    tr(
+                        "The graph is empty, so we cannot enter"
+                        " bird's eye view mode."
+                    )
                 ),
                 level_name='info',
             )

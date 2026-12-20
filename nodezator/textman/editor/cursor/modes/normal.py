@@ -9,7 +9,9 @@ from functools import partialmethod
 from pygame.locals import (
     QUIT,
     KEYDOWN,
+    MOUSEBUTTONDOWN,
     MOUSEBUTTONUP,
+    MOUSEMOTION,
     K_j,
     K_k,
     K_h,
@@ -19,10 +21,17 @@ from pygame.locals import (
     K_LEFT,
     K_RIGHT,
     KMOD_SHIFT,
+    KMOD_CTRL,
     K_i,
     K_a,
     K_o,
     K_x,
+    K_d,
+    K_y,
+    K_v,
+    K_c,
+    K_z,
+    K_ESCAPE,
     K_HOME,
     K_END,
     K_PAGEUP,
@@ -60,9 +69,31 @@ class NormalMode:
 
             elif event.type == KEYDOWN:
 
+                ### cancel selection with escape
+                if event.key == K_ESCAPE:
+                    self.clear_selection()
+
+                ### shortcuts with the ctrl key
+                elif event.mod & KMOD_CTRL:
+
+                    if event.key == K_a:
+                        self.select_all()
+
+                    elif event.key == K_c:
+                        self.copy_selection()
+
+                    elif event.key == K_v:
+                        self.paste_clipboard()
+
+                    elif event.key == K_z:
+                        self.undo()
+
+                    elif event.key == K_y:
+                        self.redo()
+
                 ### show help text for text editor
 
-                if event.key == K_F1:
+                elif event.key == K_F1:
 
                     open_htsl_link(
                         "nodezator://help.nodezator.pysite/"
@@ -83,14 +114,43 @@ class NormalMode:
                 elif event.key in (K_l, K_RIGHT):
                     self.go_right()
 
+                ### visual selection (vim-like 'v')
+
+                elif event.key == K_v:
+
+                    if self.sel_anchor is not None:
+                        self.clear_selection()
+                    else:
+                        self.sel_anchor = (self.row, self.col)
+
+                ### copy selection (vim-like 'y')
+
+                elif event.key == K_y:
+
+                    if self.has_selection():
+                        self.copy_selection()
+                        self.clear_selection()
+
+                ### delete selection (vim-like 'd')
+
+                elif event.key == K_d:
+
+                    if self.has_selection():
+                        self.delete_selection()
+
                 ### keys to enter insert mode
 
                 elif event.key == K_i:
+                    self.clear_selection()
                     self.insert_before()
+
                 elif event.key == K_a:
+                    self.clear_selection()
                     self.insert_after()
 
                 elif event.key == K_o:
+
+                    self.clear_selection()
 
                     if KMOD_SHIFT & event.mod:
                         self.insert_above()
@@ -98,9 +158,13 @@ class NormalMode:
                     else:
                         self.insert_bellow()
 
-                ### delete character under cursor
+                ### delete character under cursor (or selection)
                 elif event.key == K_x:
-                    self.delete_under()
+
+                    if self.has_selection():
+                        self.delete_selection()
+                    else:
+                        self.delete_under()
 
                 ### snap cursor to different edges of
                 ### text
@@ -152,14 +216,32 @@ class NormalMode:
                     else:
                         self.jump_page_down()
 
+            ### mouse button pressed: place caret / start
+            ### selection (drag or double-click word select)
+
+            elif event.type == MOUSEBUTTONDOWN:
+
+                if event.button == 1:
+                    self.handle_editor_mouse_down(event)
+
+            ### dragging extends selection
+
+            elif event.type == MOUSEMOTION:
+
+                if self.sel_dragging:
+                    self.handle_editor_mouse_motion(event)
+
             ### mouse button up event
 
             elif event.type == MOUSEBUTTONUP:
 
-                ### mouse release action
-
                 if event.button == 1:
-                    self.te.mouse_release_action(event.pos)
+
+                    was_dragging = self.sel_dragging
+                    self.handle_editor_mouse_up(event)
+
+                    if not was_dragging:
+                        self.te.mouse_release_action(event.pos)
 
                 ### jump many lines up or down using the
                 ### mousewheel
@@ -306,6 +388,9 @@ class NormalMode:
 
     def delete_under(self):
         """Delete char under cursor."""
+        ### store undo snapshot
+        self.push_undo_snapshot()
+
         ### try deleting current character (self.col) in
         ### in current line (self.row)
         try:

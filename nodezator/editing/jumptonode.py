@@ -25,6 +25,8 @@ from pygame.math import Vector2
 
 from ..config import APP_REFS
 
+from ..translation import tr
+
 from ..pygamesetup import SERVICES_NS, SCREEN_RECT, blit_on_screen
 
 from ..pygamesetup.constants import FPS
@@ -161,7 +163,7 @@ class JumpToNodeForm(Object2D):
         caption_label = Object2D.from_surface(
             surface=(
                 render_text(
-                    text="Type id to move to respective node",
+                    text=tr("Type id to move to respective node"),
                     border_thickness=2,
                     border_color=(TEXT_SETTINGS["foreground_color"]),
                     **TEXT_SETTINGS,
@@ -184,7 +186,7 @@ class JumpToNodeForm(Object2D):
 
         node_id_label = Object2D.from_surface(
             surface=render_text(
-                text="Node id:", **TEXT_SETTINGS
+                text=tr("Node id:"), **TEXT_SETTINGS
             ),
             coordinates_name="topleft",
             coordinates_value=topleft,
@@ -214,7 +216,7 @@ class JumpToNodeForm(Object2D):
         midleft = self.id_entry.rect.move(5, 0).midright
 
         go_button = Button.from_text(
-            text="Go to node",
+            text=tr("Go to node"),
             command=self.check_id_and_jump,
             coordinates_name='midleft',
             coordinates_value=midleft,
@@ -255,7 +257,7 @@ class JumpToNodeForm(Object2D):
 
         except KeyError:
 
-            self.error_label.set(f"Node of id {node_id} doesn't exist!")
+            self.error_label.set(tr("Node of id {} doesn't exist!").format(node_id))
 
             ERROR_LABEL_FRAME_COUNTDOWN.clear()
             ERROR_LABEL_FRAME_COUNTDOWN.extend(_FRAMES_TO_REMOVE_ERROR_LABEL)

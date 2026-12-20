@@ -2,6 +2,8 @@
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...menu.main import MenuManager
 
 
@@ -10,7 +12,7 @@ class ProxySocketPopupMenu(MenuManager):
 
         menu_list = [
             {
-                "label": "Disconnect",
+                "label": tr("Disconnect"),
                 "command": self.disconnect,
             },
         ]

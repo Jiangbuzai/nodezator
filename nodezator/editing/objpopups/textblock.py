@@ -2,6 +2,8 @@
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...menu.main import MenuManager
 
 from .constants import GeneralPopupCommands
@@ -16,7 +18,7 @@ class TextBlockPopupMenu(GeneralPopupCommands):
 
         menu_list = [
             {
-                "label": "Edit text",
+                "label": tr("Edit text"),
                 "key_text": "t",
                 "icon": "text_editing",
                 "command": self.edit_block_text,

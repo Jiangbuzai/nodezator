@@ -62,6 +62,7 @@ from ...graphman.widget.export import WIDGET_CSS
 from ...graphman.callablenode.outputviz import PREVIEW_OBJECTS_CSS
 
 from .form import get_image_exporting_settings
+from ...translation import tr
 
 
 ### create logger for module
@@ -86,8 +87,8 @@ def export_as_image():
 
         create_and_show_dialog(
             (
-                "To export the loaded file as an image there"
-                " must exist at least one live object in it"
+                tr("To export the loaded file as an image there"
+                " must exist at least one live object in it")
             ),
             level_name='info',
         )
@@ -159,9 +160,9 @@ def export_as_image():
         ## log and and user log
 
         error_message = (
-            "An unexpected error ocurred"
+            tr("An unexpected error ocurred"
             " while trying to export node"
-            f" layout as {extension}."
+            f" layout as {extension}.")
         )
 
         logger.exception(error_message)
@@ -184,9 +185,9 @@ def export_as_image():
     if error_message:
 
         dialog_message = error_message + (
-            " Check the user log for more info (on the graph/canvas, press"
+            tr(" Check the user log for more info (on the graph/canvas, press"
             " <Ctrl+Shift+j> or access the \"Help > Show user log\" option"
-            " on the menubar)."
+            " on the menubar).")
         )
 
         create_and_show_dialog(dialog_message, level_name='error')
@@ -197,7 +198,7 @@ def export_as_image():
 
     else:
 
-        message = ("File exported as '{}' image in {}").format(
+        message = (tr("File exported as '{}' image in {}")).format(
             image_path.name, friendly_delta_from_secs(total)
         )
 
@@ -292,7 +293,7 @@ def export_file_as_web_markup(
 
         title = Element("title")
 
-        title.text = "Nodezator graph (python callables graph)"
+        title.text = tr("Nodezator graph (python callables graph)")
 
         head.extend([title, style])
 
@@ -414,12 +415,14 @@ def export_file_as_web_markup(
         if parent.is_file():
 
             raise RuntimeError(
-                "Exporting can't proceed;"
-                f" {parent} must not be a file"
-                " (it must either be a directory"
-                " or not exist at all, so that"
-                " we can create/use it) to save"
-                " the raster previews"
+                tr(
+                    "Exporting can't proceed;"
+                    " {} must not be a file"
+                    " (it must either be a directory"
+                    " or not exist at all, so that"
+                    " we can create/use it) to save"
+                    " the raster previews"
+                ).format(parent)
             )
 
         ## save raster previews

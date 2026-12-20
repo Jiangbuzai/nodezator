@@ -72,8 +72,42 @@ class FontsMap(dict):
         ==========
         height (positive integer)
             define at which height the font must be rendered.
+
+        Some fonts can't render text surfaces with certain
+        exact heights (for instance, the CJK font used when
+        the interface language is Simplified Chinese cannot
+        produce height 19). In such cases we look for the
+        closest achievable height, starting with the nearest
+        lower/higher values, so the app can still use the
+        font without crashing.
         """
-        font = get_font(self.font_path, height)
+        try:
+            font = get_font(self.font_path, height)
+
+        except UnattainableFontHeight:
+
+            font = None
+
+            for distance in range(1, 9):
+
+                for candidate in (height - distance, height + distance):
+
+                    if candidate <= 0:
+                        continue
+
+                    try:
+                        font = get_font(self.font_path, candidate)
+                    except UnattainableFontHeight:
+                        continue
+                    else:
+                        break
+
+                if font is not None:
+                    break
+
+            if font is None:
+                raise
+
         self[height] = font
         return font
 

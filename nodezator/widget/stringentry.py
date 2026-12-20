@@ -18,18 +18,29 @@ from pygame.locals import (
     TEXTINPUT,
     KEYUP,
     KEYDOWN,
+    MOUSEBUTTONDOWN,
     MOUSEBUTTONUP,
+    MOUSEMOTION,
     ## keys
     K_BACKSPACE,
     K_DELETE,
     KMOD_CTRL,
+    KMOD_SHIFT,
     K_LEFT,
     K_RIGHT,
+    K_UP,
+    K_DOWN,
     K_HOME,
     K_END,
     K_ESCAPE,
     K_RETURN,
     K_KP_ENTER,
+    K_a,
+    K_c,
+    K_x,
+    K_v,
+    K_z,
+    K_y,
     K_t,
 )
 
@@ -67,6 +78,13 @@ from ..fontsman.constants import (
 )
 
 from ..textman.editor.main import edit_text
+
+from ..textman.clipboard import (
+    copy_text,
+    paste_text,
+)
+
+from ..translation import tr
 
 from ..loopman.exception import (
     QuitAppException,
@@ -284,6 +302,18 @@ class StringEntry(Object2D):
             get_contrasting_bw(background_color),
         )
 
+        ### state used to paste from the clipboard:
+        ###
+        ### when the OS delivers the pasted text as a
+        ### TEXTINPUT event (SDL does that on some
+        ### platforms when Ctrl+V is pressed while text
+        ### input is enabled), we must not paste it again
+        ### manually; so, when Ctrl+V is pressed we wait a
+        ### few update frames for such event before pasting
+        ### manually
+        self._paste_countdown = 0
+        self._paste_text_cache = ""
+
         ### update the surface of the widget
         self.update_image()
 
@@ -468,7 +498,33 @@ class StringEntry(Object2D):
             ### if we have text being input, add the text
 
             elif event.type == TEXTINPUT:
+
+                ## if this text input is the clipboard
+                ## contents delivered by the OS after
+                ## Ctrl+V, cancel our own pending paste
+                if self._paste_countdown:
+                    self._paste_countdown = 0
+                    self._paste_text_cache = ""
+
                 self.cursor.add_text(event.text)
+
+            ### mouse button pressed inside the widget:
+            ### place caret / start selection (drag or
+            ### double-click)
+
+            elif event.type == MOUSEBUTTONDOWN:
+
+                if event.button == 1 and self.rect.collidepoint(event.pos):
+                    self.cursor.handle_click(event.pos)
+                    self.draw_focused()
+
+            ### dragging with button pressed extends selection
+
+            elif event.type == MOUSEMOTION:
+
+                if self.cursor.dragging:
+                    self.cursor.handle_drag(event.pos)
+                    self.draw_focused()
 
             ### KEYUP
 
@@ -485,22 +541,31 @@ class StringEntry(Object2D):
 
             elif event.type == KEYDOWN:
 
+                ## whether shift is pressed (extends selection)
+                shift = bool(event.mod & KMOD_SHIFT)
+
                 ### move cursor
 
                 if event.key == K_LEFT:
-                    self.cursor.go_left()
+                    self.cursor.go_left(extend=shift)
 
                 elif event.key == K_RIGHT:
-                    self.cursor.go_right()
+                    self.cursor.go_right(extend=shift)
+
+                elif event.key == K_UP and shift:
+                    self.cursor.go_to_beginning(extend=True)
+
+                elif event.key == K_DOWN and shift:
+                    self.cursor.go_to_end(extend=True)
 
                 ### snap cursor to different edges of
                 ### line
 
                 elif event.key == K_HOME:
-                    self.cursor.go_to_beginning()
+                    self.cursor.go_to_beginning(extend=shift)
 
                 elif event.key == K_END:
-                    self.cursor.go_to_end()
+                    self.cursor.go_to_end(extend=shift)
 
                 ### remove characters
 
@@ -525,6 +590,36 @@ class StringEntry(Object2D):
                     if event.key == K_t:
                         self.edit_on_text_editor()
 
+                    ### select all text
+
+                    elif event.key == K_a:
+                        self.cursor.select_all()
+
+                    ### copy selected text
+
+                    elif event.key == K_c:
+                        self.copy_selection()
+
+                    ### cut selected text
+
+                    elif event.key == K_x:
+                        self.cut_selection()
+
+                    ### paste: defer a little so that, if the
+                    ### OS delivers the clipboard text as a
+                    ### TEXTINPUT event, we don't paste twice
+
+                    elif event.key == K_v:
+                        self.paste_from_clipboard(deferred=True)
+
+                    ### undo / redo
+
+                    elif event.key == K_z:
+                        self.cursor.undo()
+
+                    elif event.key == K_y:
+                        self.cursor.redo()
+
                     ### in all other scenarios, the event
                     ### must be ignored, since the
                     ### combination of ctrl key and other
@@ -539,6 +634,9 @@ class StringEntry(Object2D):
             ### resumes the edition
 
             elif event.type == MOUSEBUTTONUP:
+
+                if event.button == 1:
+                    self.cursor.handle_release()
 
                 if event.button in (1, 3):
 
@@ -577,6 +675,88 @@ class StringEntry(Object2D):
         """Update widget state."""
         self.update_behind()
         self.cursor.update()
+
+        ## perform deferred paste if the OS didn't deliver
+        ## the clipboard contents as a TEXTINPUT event
+        if self._paste_countdown:
+
+            self._paste_countdown -= 1
+
+            if self._paste_countdown == 0:
+                cached_text = self._paste_text_cache
+                self._paste_text_cache = ""
+                self._insert_pasted_text(cached_text)
+
+    def _report_status(self, message):
+        """Set given message as status message (best effort)."""
+        try:
+            SERVICES_NS.set_status_message(message)
+        except Exception:
+            pass
+
+    def copy_selection(self):
+        """Copy currently selected text to clipboard."""
+        text = self.cursor.get_selected_text()
+
+        if not text:
+            return
+
+        copy_text(text)
+        self._report_status(
+            tr("已复制 {} 个字符").format(len(text))
+        )
+
+    def cut_selection(self):
+        """Copy selected text to clipboard and remove it."""
+        text = self.cursor.get_selected_text()
+
+        if not text:
+            return
+
+        copy_text(text)
+        self.cursor.delete_selection()
+        self._report_status(
+            tr("已剪切 {} 个字符").format(len(text))
+        )
+
+    def _insert_pasted_text(self, text):
+        """Insert given text in entry, replacing selection."""
+        if not text:
+            return
+
+        ## entries are single line, so replace line breaks
+        ## with spaces
+        text = text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+
+        self.cursor.add_text(text)
+        self._report_status(
+            tr("已粘贴 {} 个字符").format(len(text))
+        )
+
+    def paste_from_clipboard(self, deferred=False):
+        """Paste clipboard text into the entry.
+
+        Parameters
+        ==========
+        deferred (boolean)
+            when True, the paste is postponed a few
+            update frames so that, if the OS delivers the
+            clipboard contents as a TEXTINPUT event (as it
+            does on some platforms when Ctrl+V is pressed
+            while text input is enabled), the text is not
+            pasted twice.
+        """
+        text = paste_text()
+
+        if not text:
+            return
+
+        if deferred:
+            self._paste_text_cache = text
+            self._paste_countdown = 3
+            return
+
+        self._insert_pasted_text(text)
 
     def draw_focused(self):
         """Draw objects.
@@ -619,13 +799,19 @@ class StringEntry(Object2D):
             pygame website for more info about this event
             object.
         """
-        self.get_focus()
+        self.get_focus(event.pos)
 
-    def get_focus(self):
+    def get_focus(self, pos=None):
         """Perform setups and get focus to itself.
 
         "Getting focus" means assuming control of the
         application loop.
+
+        If a position (x, y) is given, the caret is
+        placed at the character closest to it (and a
+        selection may be started with a drag or a
+        double-click); otherwise the caret goes to the
+        end of the contents.
         """
         ### assign behaviours
 
@@ -642,10 +828,17 @@ class StringEntry(Object2D):
             set_text_input_rect(self.rect.move(0, 20))
 
         ### align line topleft with self.rect.topleft and
-        ### move cursor to the end of the contents
+        ### position the cursor (at the clicked position,
+        ### when a position is given, or at the end of
+        ### the contents)
 
         self.cursor.line.rect.topleft = self.rect.topleft
-        self.cursor.go_to_end()
+
+        if pos is not None:
+            self.cursor.handle_click(pos)
+            self.cursor.dragging = False
+        else:
+            self.cursor.go_to_end()
 
         ### store topleft left position for later
         ### reference if needed

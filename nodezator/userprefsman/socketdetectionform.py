@@ -37,6 +37,8 @@ from ..config import APP_REFS
 
 from ..translation import TRANSLATION_HOLDER as t
 
+from ..translation import tr
+
 from ..rectsman.main import RectsManager
 
 from ..ourstdlibs.pyl import save_pyl
@@ -185,7 +187,7 @@ class SocketDetectionEditionForm(Object2D, LoopHolder):
         caption_label = Object2D.from_surface(
             surface=(
                 render_text(
-                    text="Socket detection settings",
+                    text=tr("Socket detection settings"),
                     border_thickness=2,
                     border_color=(TEXT_SETTINGS["foreground_color"]),
                     **TEXT_SETTINGS,
@@ -208,7 +210,7 @@ class SocketDetectionEditionForm(Object2D, LoopHolder):
         socket_detection_graphics_label = Object2D.from_surface(
             surface=(
                 render_text(
-                    text="Socket detection graphics:",
+                    text=tr("Socket detection graphics:"),
                     **TEXT_SETTINGS,
                 )
             ),
@@ -246,7 +248,7 @@ class SocketDetectionEditionForm(Object2D, LoopHolder):
         distances_setting_label = Object2D.from_surface(
             surface=(
                 render_text(
-                    text="Drag hands below to set specific distances:",
+                    text=tr("Drag hands below to set specific distances:"),
                     **TEXT_SETTINGS,
                 )
             ),
@@ -309,7 +311,7 @@ class SocketDetectionEditionForm(Object2D, LoopHolder):
         detection_distance_label = Object2D.from_surface(
             surface=(
                 render_text(
-                    text="pixels for target socket to start reaching for cursor",
+                    text=tr("pixels for target socket to start reaching for cursor"),
                     **TEXT_SETTINGS,
                 )
             ),
@@ -344,7 +346,7 @@ class SocketDetectionEditionForm(Object2D, LoopHolder):
         grasping_distance_label = Object2D.from_surface(
             surface=(
                 render_text(
-                    text="pixels for target socket to grasp the cursor",
+                    text=tr("pixels for target socket to grasp the cursor"),
                     **TEXT_SETTINGS,
                 )
             ),
@@ -361,7 +363,7 @@ class SocketDetectionEditionForm(Object2D, LoopHolder):
         ## submit button
 
         self.finish_button = Button.from_text(
-            text="Confirm changes",
+            text=tr("Confirm changes"),
             command=CallList(
                 [
                     self.finish_form,
@@ -550,7 +552,7 @@ class SocketDetectionEditionForm(Object2D, LoopHolder):
 
         ### notify user via status message
 
-        message = "Socket detection preferences changed."
+        message = tr("Socket detection preferences changed.")
         set_status_message(message)
 
     def update(self):

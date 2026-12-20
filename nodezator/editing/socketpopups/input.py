@@ -2,6 +2,8 @@
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...menu.main import MenuManager
 
 
@@ -12,7 +14,7 @@ class InputSocketPopupMenu:
 
         menu_list = [
             {
-                "label": "Disconnect",
+                "label": tr("Disconnect"),
                 "command": self.disconnect,
             },
         ]
@@ -29,11 +31,11 @@ class InputSocketPopupMenu:
         menu_list.extend(
             [
                 {
-                    "label": "Unpack",
+                    "label": tr("Unpack"),
                     "command": self.unpack,
                 },
                 {
-                    "label": "Undo unpacking",
+                    "label": tr("Undo unpacking"),
                     "command": self.undo_unpacking,
                 },
             ]

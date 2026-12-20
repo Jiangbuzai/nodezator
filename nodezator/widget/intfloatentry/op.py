@@ -29,6 +29,8 @@ from ...ourstdlibs.behaviour import (
 
 from .numeval import numeric_evaluation
 
+from ..entryediting import EntryEditingMixin
+
 
 INFS_AND_NANS = (
     float("-inf"),
@@ -40,8 +42,18 @@ INFS_AND_NANS = (
 RANGE_ERROR_FORMATTER = ("{} argument must be of one of the following types: {}").format
 
 
-class IntFloatOperations(Object2D):
+class IntFloatOperations(EntryEditingMixin, Object2D):
     """General operations for the IntFloatEntry."""
+
+    def _insert_pasted_text(self, text):
+        """Insert pasted text, filtering out disallowed chars."""
+        from .modes import ALLOWED_CHARS
+
+        filtered = "".join(
+            char for char in text if char in ALLOWED_CHARS
+        )
+
+        super()._insert_pasted_text(filtered)
 
     def get(self):
         """Return value of widget."""
@@ -246,10 +258,17 @@ class IntFloatOperations(Object2D):
                 self.initial_mouse_pos = event.pos
                 self.enable_standby_mode()
 
-        ### reposition line and move cursor to end of text
+        ### reposition line and position the cursor (at the
+        ### clicked position when possible, otherwise at
+        ### the end of the text)
 
         self.cursor.line.rect.topleft = self.rect.topleft
-        self.cursor.go_to_end()
+
+        if self.rect.collidepoint(event.pos):
+            self.cursor.handle_click(event.pos)
+            self.cursor.dragging = False
+        else:
+            self.cursor.go_to_end()
 
         ### give focus to self by raising a manager switch
         ### exception with a reference to this widget

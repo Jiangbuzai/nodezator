@@ -19,7 +19,7 @@ from ..dialog import create_and_show_dialog
 
 from ..pygamesetup import SCREEN
 
-from ..translation import TRANSLATION_HOLDER as t
+from ..translation import TRANSLATION_HOLDER as t, tr
 
 from ..ourstdlibs.collections.general import CallList
 
@@ -119,7 +119,7 @@ class MenuSetup:
                         ),
                     },
                     {
-                        "label": "General controls",
+                        "label": tr("General controls"),
                         "icon": "aww_icon",
                         "command": (
                             partial(
@@ -132,14 +132,14 @@ class MenuSetup:
                         ),
                     },
                     {
-                        "label": "Read manual",
+                        "label": tr("Read manual"),
                         "icon": "aww_icon",
                         "command": (
                             partial(open_htsl_link, "nodezator://manual.nodezator.pysite")
                         ),
                     },
                     {
-                        "label": "Find, download, publish nodes",
+                        "label": tr("Find, download, publish nodes"),
                         "icon": "web_icon",
                         "command": (
                             partial(
@@ -163,11 +163,11 @@ class MenuSetup:
                     },
                     {"label": "------"},
                     {
-                        "label": "Show system testing report",
+                        "label": tr("Show system testing report"),
                         "command": report_viewer.view_last_report,
                     },
                     {
-                        "label": "Show user log",
+                        "label": tr("Show user log"),
                         "key_text": "Shift+Ctrl+J",
                         "command": (APP_REFS.ea.show_user_log_contents),
                     },
@@ -365,18 +365,18 @@ class MenuSetup:
                         "command": (APP_REFS.ea.present_change_node_packs_form),
                     },
                     {
-                        "label": "Jump to node by id",
+                        "label": tr("Jump to node by id"),
                         "key_text": "Shift+J",
                         "command": APP_REFS.ea.present_jump_to_node_form,
                     },
                     {
-                        "label": "Toggle bird's eye view",
+                        "label": tr("Toggle bird's eye view"),
                         "key_text": "B",
                         "command": APP_REFS.ea.prepare_and_present_birdseye_view,
                         "icon": "eye",
                     },
                     {
-                        'label': "Socket detection",
+                        'label': tr("Socket detection"),
                         'children': [
                             {
                                 'widget': 'radiobutton',
@@ -396,7 +396,7 @@ class MenuSetup:
                             },
                             {"label": "------"},
                             {
-                                'label': 'Full settings',
+                                'label': tr('Full settings'),
                                 'icon': 'tools',
                                 'command': edit_socket_detection_settings,
                             },
@@ -415,6 +415,19 @@ class MenuSetup:
                         "command": (APP_REFS.gm.execute_with_custom_stdout),
                         "icon": "execute_with_text",
                     },
+                    {"label": "------"},
+                    {
+                        "label": tr("Run all graphs"),
+                        "command": (
+                            lambda: APP_REFS.wm.graph_control_panel.manager.run_all()
+                        ),
+                    },
+                    {
+                        "label": tr("Stop all graphs"),
+                        "command": (
+                            lambda: APP_REFS.wm.graph_control_panel.manager.stop_all()
+                        ),
+                    },
                 ],
             }
 
@@ -427,7 +440,7 @@ class MenuSetup:
             ## Add new new command to the Help submenu
 
             new_child = {
-                "label": "Show custom stdout",
+                "label": tr("Show custom stdout"),
                 "key_text": "Ctrl+J",
                 "command": (APP_REFS.ea.show_custom_stdout_contents),
             }
@@ -441,36 +454,36 @@ class MenuSetup:
         # build top menu data
 
         playback_menu = {
-            "label": "GUI automation",
+            "label": tr("GUI automation"),
             "children": [
                 {
-                    "label": "Demonstrations",
+                    "label": tr("Demonstrations"),
                     "command": APP_REFS.ea.set_demonstration_session,
                 },
                 {"label": "---",},
                 {
-                    "label": "Record session",
+                    "label": tr("Record session"),
                     "command": APP_REFS.ea.set_session_recording,
                 },
                 {
-                    "label": "Play session",
+                    "label": tr("Play session"),
                     "command": APP_REFS.ea.set_session_playing,
                 },
                 {"label": "---",},
                 {
-                    "label": "System testing",
+                    "label": tr("System testing"),
                     "children": [
                         {
-                            "label": "Setup and run custom session",
+                            "label": tr("Setup and run custom session"),
                             "command": APP_REFS.ea.set_system_testing_session,
                         },
                         {
-                            "label": "Rerun previous session",
+                            "label": tr("Rerun previous session"),
                             "key_text": "Ctrl+F8",
                             "command": APP_REFS.ea.rerun_previous_test_session,
                         },
                         {
-                            "label": "Run all tests at maximum speed",
+                            "label": tr("Run all tests at maximum speed"),
                             "key_text": "Shift+Ctrl+F8",
                             "command": APP_REFS.ea.run_all_cases_at_max_speed,
                         },
@@ -509,7 +522,7 @@ class MenuSetup:
 
         menu_list.append(
             {
-                "label": "Redirect node",
+                "label": tr("Redirect node"),
                 "icon": "new_redirect_node",
                 "command": partial(APP_REFS.ea.insert_node, None),
             }
@@ -518,7 +531,7 @@ class MenuSetup:
         ### add a submenu to add data nodes
 
         add_data_node_menu = {
-            "label": "Data node",
+            "label": tr("Data node"),
             "icon": "new_data_node",
             "children": [],
         }
@@ -535,7 +548,7 @@ class MenuSetup:
 
                 children.append(
                     {
-                        "label": label_text,
+                        "label": tr(label_text),
                         "command": partial(
                             (APP_REFS.ea.insert_node),
                             data,
@@ -548,7 +561,7 @@ class MenuSetup:
                 grandchildren = [
 
                     {
-                        "label": sublabel,
+                        "label": tr(sublabel),
                         "command": partial(
                             (APP_REFS.ea.insert_node),
                             subdata,
@@ -561,14 +574,14 @@ class MenuSetup:
 
                 children.append(
                     {
-                        "label": label_text,
+                        "label": tr(label_text),
                         "children": grandchildren,
                     }
                 )
 
         children.append(
             {
-                "label": "All available widgets...",
+                "label": tr("All available widgets..."),
                 "command": (APP_REFS.ea.pick_widget_for_proxy_node),
             }
         )
@@ -577,7 +590,7 @@ class MenuSetup:
         ### (operation node)
 
         common_operations_menu = {
-            "label": "Common operations",
+            "label": tr("Common operations"),
             "icon": "operations",
             "children": [],
         }
@@ -603,7 +616,7 @@ class MenuSetup:
         ### add a submenu to add builtin picks
 
         builtin_nodes_menu = {
-            "label": "Builtin picks",
+            "label": tr("Builtin picks"),
             "children": [],
         }
 
@@ -694,7 +707,7 @@ class MenuSetup:
         ### add a submenu to add a standard lib node
 
         stlib_nodes_menu = {
-            "label": "Standard lib picks",
+            "label": tr("Standard lib picks"),
             "children": [],
         }
 
@@ -743,7 +756,7 @@ class MenuSetup:
         ### add a submenu to add general viewer nodes
 
         add_genviewer_node_menu = {
-            "label": "General viewer nodes",
+            "label": tr("General viewer nodes"),
             "children": [],
         }
 
@@ -768,7 +781,7 @@ class MenuSetup:
         ### add a submenu to add Pygame-ce nodes
 
         add_pygame_related_node_menu = {
-            "label": "pygame-ce",
+            "label": tr("pygame-ce"),
             "children": [],
         }
 
@@ -781,7 +794,7 @@ class MenuSetup:
         # with specialized encapsulations...
 
         encapsu_submenu = {
-            'label': "Encapsulations",
+            'label': tr("Encapsulations"),
             'children': [],
         }
 
@@ -830,7 +843,7 @@ class MenuSetup:
         ### add a submenu to add encapsulations
 
         add_capsule_node_menu = {
-            "label": "Encapsulations",
+            "label": tr("Encapsulations"),
             "children": [],
         }
 

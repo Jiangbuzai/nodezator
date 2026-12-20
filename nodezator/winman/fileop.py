@@ -41,6 +41,7 @@ from ..loopman.exception import SwitchLoopException
 from ..logman.main import get_new_logger
 
 from ..recentfile import store_recent_file
+from ..translation import tr
 
 
 ### create logger for module
@@ -52,11 +53,11 @@ logger = get_new_logger(__name__)
 ## different captions for when invoking the file manager
 
 # when opening file
-OPEN_FILE_CAPTION = f"Select '{NATIVE_FILE_EXTENSION}' file to open"
+OPEN_FILE_CAPTION = tr("Select '{}' file to open").format(NATIVE_FILE_EXTENSION)
 
 # when saving regular file as a new one
 # or temporary file as a regular one
-SAVE_AS_CAPTION = "Select/create new file wherein to save"
+SAVE_AS_CAPTION = tr("Select/create new file wherein to save")
 
 
 ### class definition
@@ -91,8 +92,8 @@ class FileOperations:
 
                         buttons=(
 
-                            ("Yes", True),
-                            ("Abort", False),
+                            (tr("Yes"), True),
+                            (tr("Abort"), False),
 
                         ),
                         level_name="warning",
@@ -334,20 +335,20 @@ class FileOperations:
 
             except Exception as err:
 
-                message = "An error occurred while trying to open a file."
+                message = tr("An error occurred while trying to open a file.")
 
                 logger.exception(message)
 
                 USER_LOGGER.exception(message)
 
                 create_and_show_dialog(
-                    (
+                    tr(
                         "An error ocurred while trying to open"
-                        f" {filepath}. Check the user log for details"
-                        " (press Ctrl+Shift+j after leaving this dialog or"
-                        " access the \"Help > Show user log\" option"
-                        " on the menubar)."
-                    ),
+                        " {}."
+                        " Check the user log for details (press Ctrl+Shift+j"
+                        " after leaving this dialog or access the \"Help >"
+                        " Show user log\" option on menubar)."
+                    ).format(filepath),
                     level_name="error",
                 )
 
@@ -545,7 +546,7 @@ class FileOperations:
 
         if are_changes_saved():
 
-            message = "Didn't save because changes are already saved."
+            message = tr("Didn't save because changes are already saved.")
 
             set_status_message(message)
 
@@ -577,7 +578,7 @@ class FileOperations:
 
         ### notify success via statusbar
 
-        set_status_message("Changes were successfully saved.")
+        set_status_message(tr("Changes were successfully saved."))
 
     def save_as(self):
         """Save data in new file and keep using new file.
@@ -625,9 +626,8 @@ class FileOperations:
             ## build custom message
 
             message = (
-                "Path provided must have a"
-                f" {NATIVE_FILE_EXTENSION} extension."
-                " Want us to add it for you?"
+                tr("Path provided must have a {} extension. Want us to add it for you?")
+                .format(NATIVE_FILE_EXTENSION)
             )
 
             ## each button is represented by a pair
@@ -635,7 +635,7 @@ class FileOperations:
             ## the value the dialog returns when we
             ## click it
 
-            buttons = [("Yes", True), ("No, cancel saving new file", False)]
+            buttons = [(tr("Yes"), True), (tr("No, cancel saving new file"), False)]
 
             ## display the dialog and store the answer
             ## provided by the user when clicking
@@ -660,8 +660,8 @@ class FileOperations:
             ## build custom message
 
             message = (
-                f"The path provided ({filepath}) already exists."
-                " Should we override it?"
+                tr("The path provided ({}) already exists. Should we override it?")
+                .format(filepath)
             )
 
             ## each button is represented by a pair
@@ -670,8 +670,8 @@ class FileOperations:
             ## click it
 
             buttons = [
-                ("Yes, override", True),
-                ("No, cancel saving new file", False),
+                (tr("Yes, override"), True),
+                (tr("No, cancel saving new file"), False),
             ]
 
             ## display the dialog and store the answer
@@ -710,7 +710,7 @@ class FileOperations:
 
             ## notify user
 
-            message = (
+            message = tr(
                 "An error ocurred while trying to save the data"
                 " (with the \"Save as...\" operation."
             )
@@ -721,7 +721,7 @@ class FileOperations:
 
             ## build and display error message
 
-            dialog_message = message + (
+            dialog_message = message + tr(
                 " Check the user log for details (press Ctrl+Shift+j"
                 " after leaving this dialog or access the \"Help >"
                 " Show user log\" option on menubar)."
@@ -762,7 +762,7 @@ class FileOperations:
 
         ### notify user by displaying message in the
         ### statusbar
-        set_status_message(f"Using new file from now on {path_str}")
+        set_status_message(tr("Using new file from now on {}").format(path_str))
 
     def save_data(self):
         """Save data on filepath.
@@ -781,7 +781,7 @@ class FileOperations:
         if APP_REFS.temp_filepaths_man.is_temp_path(APP_REFS.source_path):
 
             create_and_show_dialog(
-                "Cannot reload temporary files.",
+                tr("Cannot reload temporary files."),
                 level_name="warning",
             )
 

@@ -84,6 +84,7 @@ from ..colorsman.colors import (
 from ..colorsman.color2d import Color2D
 
 from ..colorsman.picker.main import pick_colors
+from ..translation import tr
 
 
 
@@ -279,10 +280,10 @@ class CategoryColorsPicking(Object2D, LoopHolder):
 
             create_and_show_dialog(
                 (
-                    "Can't pick colors for node categories,"
+                    tr("Can't pick colors for node categories,"
                     " cause the file hasn't any node packs"
                     " associated with it, thus no node"
-                    " categories either."
+                    " categories either.")
                 ),
                 level_name='info',
             )
@@ -295,10 +296,10 @@ class CategoryColorsPicking(Object2D, LoopHolder):
 
                 create_and_show_dialog(
                     (
-                        "Can't pick colors for node categories,"
+                        tr("Can't pick colors for node categories,"
                         " cause the file hasn't any node packs"
                         " associated with it, thus no node"
-                        " categories either."
+                        " categories either.")
                     ),
                     level_name='info',
                 )
@@ -465,15 +466,15 @@ class CategoryColorsPicking(Object2D, LoopHolder):
 
                 except Exception as err:
 
-                    error_msg = "Error while loading category metadata."
+                    error_msg = tr("Error while loading category metadata.")
 
                     logger.exception(error_msg)
                     USER_LOGGER.exception(error_msg)
 
                     dialog_msg = error_msg + (
-                        " Check the user log for more info (press"
+                        tr(" Check the user log for more info (press"
                         " <Ctrl+Shift+j> after leaving this form or access"
-                        " the \"Help > Show user log\" option on menubar)."
+                        " the \"Help > Show user log\" option on menubar).")
                     )
 
                     create_and_show_dialog(dialog_msg, level_name="error")
@@ -492,15 +493,15 @@ class CategoryColorsPicking(Object2D, LoopHolder):
 
             except Exception as err:
                 
-                error_msg = "Error while saving category metadata."
+                error_msg = tr("Error while saving category metadata.")
 
                 logger.exception(error_msg)
                 USER_LOGGER.exception(error_msg)
 
                 dialog_msg = error_msg + (
-                    " Check the user log for more info (press <Ctrl+Shift+j>"
+                    tr(" Check the user log for more info (press <Ctrl+Shift+j>"
                     " after leaving this form or access the \"Help > Show user"
-                    " log\" option on menubar)."
+                    " log\" option on menubar).")
                 )
 
                 create_and_show_dialog(dialog_msg, level_name="error")
@@ -510,8 +511,8 @@ class CategoryColorsPicking(Object2D, LoopHolder):
         ### notify user via dialog and status message
 
         message = (
-            "Category colors changed. Restart the application to see the"
-            " changes."
+            tr("Category colors changed. Restart the application to see the"
+            " changes.")
         )
 
         set_status_message(message)
@@ -579,7 +580,7 @@ def set_color(color_widget):
     elif len(colors) != 1:
 
         create_and_show_dialog(
-            "You must pick a single color",
+            tr("You must pick a single color"),
             level_name='info',
         )
 

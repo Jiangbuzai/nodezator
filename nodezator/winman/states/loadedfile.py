@@ -391,6 +391,12 @@ class LoadedFileState:
 
         gm = APP_REFS.gm
 
+        ### floating multi-graph control panel has priority over
+        ### the objects on the canvas
+
+        if self.graph_control_panel.on_mouse_click(event):
+            return
+
         for obj in chain(
             self.switches,
             gm.text_blocks.get_on_screen(),
@@ -445,6 +451,11 @@ class LoadedFileState:
         """
         ### retrieve the mouse position
         mouse_pos = event.pos
+
+        ### keep track of hover position over the multi-graph
+        ### control panel (for hover feedback)
+
+        self.graph_control_panel.on_mouse_motion(event)
 
         ### if the menu is hovered, we use it as the
         ### new loop holder in the application loop,
@@ -586,6 +597,12 @@ class LoadedFileState:
         ### set the "clicked_mouse" flag off
         self.clicked_mouse = False
 
+        ### if the release happened over the multi-graph control
+        ### panel, there's nothing else to do
+
+        if self.graph_control_panel.on_mouse_release(event):
+            return
+
         ### check different groups of objects for collision
 
         gm = APP_REFS.gm
@@ -638,6 +655,12 @@ class LoadedFileState:
         ### retrieve mouse position
         mouse_pos = event.pos
 
+        ### a right click over the multi-graph control panel
+        ### is simply ignored (avoid opening the canvas popup)
+
+        if self.graph_control_panel.covers(mouse_pos):
+            return
+
         ### check nodes for collision, executing its
         ### respective method if so and returning
 
@@ -682,6 +705,8 @@ class LoadedFileState:
         for item in self.switches_update_methods:
             item()
 
+        self.graph_control_panel.update()
+
     ### draw
 
     def loaded_file_draw(self):
@@ -691,6 +716,8 @@ class LoadedFileState:
         APP_REFS.ea.grid_drawing_behaviour()
         APP_REFS.ea.draw_selected()
         APP_REFS.gm.draw()
+
+        self.graph_control_panel.draw()
 
         for item in self.labels_drawing_methods:
             item()

@@ -10,6 +10,8 @@ from contextlib import suppress
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...menu.main import MenuManager
 
 from ...our3rdlibs.behaviour import set_status_message
@@ -38,14 +40,14 @@ class OperatorNodePopupMenu(GeneralPopupCommands):
         node_replacing_submenu = []
 
         mode_switching_submenu = {
-            "label": "Change mode to",
+            "label": tr("Change mode to"),
             "children": [
                 {
-                    "label": "Expanded signature",
+                    "label": tr("Expanded signature"),
                     "command": self.obj_to_expanded_signature,
                 },
                 {
-                    "label": "Callable",
+                    "label": tr("Callable"),
                     "command": self.obj_to_callable,
                 },
             ],
@@ -53,13 +55,13 @@ class OperatorNodePopupMenu(GeneralPopupCommands):
 
         for command in (
             {
-                "label": "Replace operation",
+                "label": tr("Replace operation"),
                 "icon": "operations",
                 "children": node_replacing_submenu,
             },
             mode_switching_submenu,
             {
-                "label": "Get source info",
+                "label": tr("Get source info"),
                 "key_text": "i",
                 "icon": "python_viewing",
                 "command": self.get_node_info,

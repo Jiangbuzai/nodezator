@@ -13,7 +13,7 @@ from ..config import APP_REFS
 
 from ..appinfo import APP_VERSION
 
-from ..translation import TRANSLATION_HOLDER as t
+from ..translation import TRANSLATION_HOLDER as t, tr
 
 from ..logman.main import get_new_logger
 
@@ -219,7 +219,7 @@ def get_project_link_objs():
             t.splash_screen.application_website_url,
         ),
         (
-            "Source code",
+            tr("Source code"),
             "https://github.com/IndieSmiths/nodezator",
         ),
         (
@@ -227,7 +227,7 @@ def get_project_link_objs():
             "https://github.com/IndieSmiths/nodezator/discussions",
         ),
         (
-            "Find, download, publish nodes",
+            tr("Find, download, publish nodes"),
             "https://gallery.nodezator.com",
         ),
         (
@@ -243,15 +243,15 @@ def get_project_link_objs():
             "https://kennedyrichard.com/links",
         ),
         (
-            "Join us on discord",
+            tr("Join us on discord"),
             "https://indiesmiths.com/discord",
         ),
         (
-            "Support us on patreon",
+            tr("Support us on patreon"),
             "https://patreon.com/KennedyRichard",
         ),
         (
-            "Other support options",
+            tr("Other support options"),
             "https://indiesmiths.com/donate",
         ),
     )
@@ -424,7 +424,7 @@ def get_action_objs():
         (FOLDER_ICON, t.splash_screen.open_file, APP_REFS.wm.open),
         (
             AWW_ICON,
-            "Read manual",
+            tr("Read manual"),
             partial(open_htsl_link, "nodezator://manual.nodezator.pysite"),
         ),
     )
@@ -631,7 +631,7 @@ def get_whats_new_obj():
             **TEXT_SETTINGS,
         )
 
-        for text in "What's new?".split()
+        for text in tr("What's new?").split()
 
     ]
 

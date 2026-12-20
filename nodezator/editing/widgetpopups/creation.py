@@ -12,6 +12,8 @@ from ...pygamesetup import SERVICES_NS
 
 from ...menu.main import MenuManager
 
+from ...translation import tr
+
 from ...graphman.widget.popupdefinition import WIDGET_POPUP_STRUCTURE
 
 from ..widgetpicker.main import pick_widget
@@ -30,7 +32,7 @@ class WidgetCreationPopupMenu(MenuManager):
 
                 menu_list.append(
                     {
-                        "label": label_text,
+                        "label": tr(label_text),
                         "command": partial(
                             command,
                             data,
@@ -43,7 +45,7 @@ class WidgetCreationPopupMenu(MenuManager):
                 grandchildren = [
 
                     {
-                        "label": sublabel,
+                        "label": tr(sublabel),
                         "command": partial(
                             command,
                             subdata,
@@ -56,14 +58,14 @@ class WidgetCreationPopupMenu(MenuManager):
 
                 menu_list.append(
                     {
-                        "label": label_text,
+                        "label": tr(label_text),
                         "children": grandchildren,
                     }
                 )
 
         menu_list.append(
             {
-                "label": "All available widgets...",
+                "label": tr("All available widgets..."),
                 "command": command,
             }
         )

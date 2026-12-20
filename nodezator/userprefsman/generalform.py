@@ -25,6 +25,8 @@ from ..config import APP_REFS
 
 from ..translation import TRANSLATION_HOLDER as t
 
+from ..translation import tr
+
 from .main import USER_PREFS, CONFIG_FILEPATH
 
 from .validation import AVAILABLE_LANGUAGES, validate_prefs_data
@@ -162,7 +164,7 @@ class UserPreferencesEditingForm(Object2D, LoopHolder):
             t.user_preferences_form.backup_files,
             t.user_preferences_form.user_logger_lines,
             t.user_preferences_form.custom_stdout_lines,
-            "Text editor behavior",
+            tr("Text editor behavior"),
         ):
 
             label_obj = Object2D.from_surface(
@@ -443,8 +445,8 @@ class UserPreferencesEditingForm(Object2D, LoopHolder):
         ### notify user via dialog and status message
 
         message = (
-            "User preferences changed. Some changes may"
-            " only take effect after restarting the app"
+            tr("User preferences changed. Some changes may"
+            " only take effect after restarting the app")
         )
 
         set_status_message(message)

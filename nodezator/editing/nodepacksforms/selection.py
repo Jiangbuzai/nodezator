@@ -29,7 +29,7 @@ from pygame.math import Vector2
 
 from ...config import APP_REFS
 
-from ...translation import TRANSLATION_HOLDER as t
+from ...translation import TRANSLATION_HOLDER as t, tr
 
 from ...pygamesetup import SERVICES_NS, SCREEN_RECT, blit_on_screen
 
@@ -117,6 +117,7 @@ from ...widget.stringentry import StringEntry
 
 
 
+
 ### create logger for module
 logger = get_new_logger(__name__)
 
@@ -150,7 +151,7 @@ FORM_CAPTION = (t.editing.change_node_packs_form.form_caption).format(
 )
 
 
-OPTION_MENU_DEFAULT_STRING = "Pick a known node pack"
+OPTION_MENU_DEFAULT_STRING = tr("Pick a known node pack")
 
 
 ### class definition
@@ -249,7 +250,7 @@ class NodePacksSelectionChangeForm(Object2D):
         known_node_packs_label = Object2D.from_surface(
             surface=(
                 render_text(
-                    text="Pick known node packs:",
+                    text=tr("Pick known node packs:"),
                     **TEXT_SETTINGS,
                 )
             ),
@@ -288,7 +289,7 @@ class NodePacksSelectionChangeForm(Object2D):
         add_local_node_packs_label = Object2D.from_surface(
             surface=(
                 render_text(
-                    text="Add local node pack(s):",
+                    text=tr("Add local node pack(s):"),
                     **TEXT_SETTINGS,
                 )
             ),
@@ -334,7 +335,7 @@ class NodePacksSelectionChangeForm(Object2D):
         add_installed_node_packs_label = Object2D.from_surface(
             surface=(
                 render_text(
-                    text="Add installed node pack(s):",
+                    text=tr("Add installed node pack(s):"),
                     **TEXT_SETTINGS,
                 )
             ),
@@ -417,7 +418,7 @@ class NodePacksSelectionChangeForm(Object2D):
         ## apply changes button
 
         apply_changes_button = Button.from_text(
-            text="Apply changes",
+            text=tr("Apply changes"),
             command=self.apply_changes,
             **BUTTON_SETTINGS,
         )
@@ -461,7 +462,7 @@ class NodePacksSelectionChangeForm(Object2D):
 
         text_surf = (
             render_text(
-                text="How to load nodes",
+                text=tr("How to load nodes"),
                 font_height= ENC_SANS_BOLD_FONT_HEIGHT,
                 font_path= ENC_SANS_BOLD_FONT_PATH,
                 foreground_color= BUTTON_FG,
@@ -877,8 +878,8 @@ class NodePacksSelectionChangeForm(Object2D):
 
             create_and_show_dialog(
                 (
-                    "There is no change to apply, the node packs selected"
-                    " already correspond to the current node pack selection."
+                    tr("There is no change to apply, the node packs selected"
+                    " already correspond to the current node pack selection.")
                 ),
                 level_name='info',
             )
@@ -970,7 +971,7 @@ class NodePacksSelectionChangeForm(Object2D):
         indicate_unsaved()
 
         ###
-        set_status_message("Changed selected node pack(s)")
+        set_status_message(tr("Changed selected node pack(s)"))
 
         ### trigger exiting the form by setting special
         ### flag to False

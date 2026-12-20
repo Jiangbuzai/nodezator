@@ -28,6 +28,7 @@ from .op import GeneralOperations
 
 from .navigation import Navigation
 from .syntaxhigh import SyntaxHighlighting
+from .selection import SelectionHandling
 
 from .modes.normal import NormalMode
 from .modes.insert import InsertMode
@@ -51,6 +52,7 @@ class Cursor(
     GeneralOperations,
     Navigation,
     SyntaxHighlighting,
+    SelectionHandling,
     ## mode related operations
     NormalMode,
     InsertMode,
@@ -203,6 +205,9 @@ class Cursor(
 
         ## define controls for rows and columns
         self.visible_row = self.row = self.col = 0
+
+        ## selection/undo state
+        self.init_selection_state()
 
         ## set normal mode behaviour as the handle_input
         ## behaviour

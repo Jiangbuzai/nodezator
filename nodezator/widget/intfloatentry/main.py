@@ -440,6 +440,9 @@ class IntFloatEntry(IntFloatOperations, IntFloatModes):
             get_contrasting_bw(background_color),
         )
 
+        ### selection/clipboard state
+        self._init_selection_state()
+
         ### also create and store objects/values to help
         ### manage button decrementation/incrementation
 

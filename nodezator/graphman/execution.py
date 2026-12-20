@@ -31,6 +31,8 @@ from ..logman.main import get_new_logger
 
 from ..dialog import create_and_show_dialog
 
+from ..translation import tr
+
 from ..ourstdlibs.timeutils import friendly_delta_from_secs
 
 from ..our3rdlibs.userlogger import USER_LOGGER
@@ -58,19 +60,19 @@ logger = get_new_logger(__name__)
 
 ### constants
 
-AT_LEAST_ONE_TO_EXECUTE = (
+AT_LEAST_ONE_TO_EXECUTE = tr(
     "In order to execute the graph, it must have"
     " at least one node."
 )
 
-ALL_WERE_COMMENTED_OUT = (
+ALL_WERE_COMMENTED_OUT = tr(
     "Can't execute graph because all nodes are"
     " commented out. We must have at least one"
     " node not commented out in order to execute"
     " the graph."
 )
 
-ONLY_GIVEN_WERE_COMMENTED_OUT = (
+ONLY_GIVEN_WERE_COMMENTED_OUT = tr(
     "Can't execute given nodes because they are all"
     " commented out."
 )
@@ -145,15 +147,80 @@ class Execution:
 
         Once a node is finished, it's outputs are sent to
         the inputs of other linked nodes, if any.
+
+        Outcomes (errors, status messages) are presented to
+        the user right away via dialogs and the status bar.
         """
+        outcome = self.run_execution(requested_nodes=requested_nodes)
+        present_execution_outcome(outcome)
+        return outcome
+
+    def run_execution(
+        self,
+        requested_nodes=None,
+        all_nodes=None,
+        stop_event=None,
+    ):
+        """Execute graph nodes, returning an outcome dict.
+
+        This method performs the actual execution and does NOT
+        interact with the user directly (no dialogs or status
+        messages are displayed here). All information needed to
+        report the result is returned in a dict instead, so this
+        method can safely be called from a background thread.
+
+        Parameters
+        ==========
+
+        requested_nodes (iterable or None)
+            nodes to execute; if None, all nodes of the graph
+            (all_nodes) are executed.
+
+        all_nodes (iterable or None)
+            all nodes of the graph; used to clear stored
+            arguments after execution or in case of error.
+            If None, the 'nodes' attribute of self is used
+            when available, otherwise 'requested_nodes'.
+
+        stop_event (threading.Event or None)
+            if provided, execution is cancelled as soon as the
+            event is set (checked before each node is executed).
+        """
+        ### outcome dict to be returned; callers use it to
+        ### present dialogs/status messages as appropriate
+        outcome = {
+            "status": "done",
+            "dialog": None,
+            "status_message": None,
+            "status_message_key": None,
+            "status_message_args": (),
+            "tracked_total": 0.0,
+            "executed_count": 0,
+            "graph_time": 0.0,
+            "error_node": None,
+            "error": None,
+        }
+
+        ### obtain the full collection of nodes in the graph,
+        ### used when clearing stored arguments
+
+        if all_nodes is None:
+            all_nodes = getattr(self, "nodes", None)
+
+        if all_nodes is None:
+            all_nodes = requested_nodes
+
+        nodes_for_clearing = list(all_nodes) if all_nodes is not None else []
+
         ### if there's no nodes in the graph, notify user
         ### via dialog and cancel operation by returning
         ### earlier
 
-        if not self.nodes:
+        if not nodes_for_clearing:
 
-            create_and_show_dialog(AT_LEAST_ONE_TO_EXECUTE, level_name='info')
-            return
+            outcome["status"] = "info"
+            outcome["dialog"] = (AT_LEAST_ONE_TO_EXECUTE, "info")
+            return outcome
 
         ### define the nodes to be visited by filtering out the commented out
         ### ones
@@ -168,7 +235,7 @@ class Execution:
         if requested_nodes is None:
 
             ## consider all existing ones as requested
-            requested_nodes = self.nodes
+            requested_nodes = nodes_for_clearing
 
             ## reference message to show in case requested nodes are commented out
             commented_out_message = ALL_WERE_COMMENTED_OUT
@@ -184,7 +251,7 @@ class Execution:
         nodes_to_visit.update(
             node
             for node in requested_nodes
-            if not node.data.get('commented_out', False)
+            if not node.data.get("commented_out", False)
         )
 
         ## if no nodes to visit remain, notify user via dialog and cancel
@@ -192,8 +259,9 @@ class Execution:
 
         if not nodes_to_visit:
 
-            create_and_show_dialog(commented_out_message, level_name='info')
-            return
+            outcome["status"] = "info"
+            outcome["dialog"] = (commented_out_message, "info")
+            return outcome
 
         ### let's also split the nodes to visit into different categories
         ### by storing them in dedicated sets
@@ -223,15 +291,15 @@ class Execution:
 
             for node in nodes_to_visit:
 
-                if not hasattr(node, 'main_callable'):
+                if not hasattr(node, "main_callable"):
 
-                    if 'source_name' in node.data:
+                    if "source_name" in node.data:
                         add_redirect_node(node)
 
                     else:
                         add_data_node(node)
 
-                elif node.data.get('mode') == 'callable':
+                elif node.data.get("mode") == "callable":
                     add_callable_mode_node(node)
 
                 else:
@@ -250,8 +318,10 @@ class Execution:
 
         except LackOfInputError as err:
 
-            create_and_show_dialog(str(err), level_name='error')
-            return
+            outcome["status"] = "error"
+            outcome["dialog"] = (str(err), "error")
+            outcome["error"] = err
+            return outcome
 
         ### perform checks and redirect data from the corresponding
         ### set of nodes
@@ -261,8 +331,10 @@ class Execution:
 
         except ProxyNodesLackingDataError as err:
 
-            create_and_show_dialog(str(err), level_name='error')
-            return
+            outcome["status"] = "error"
+            outcome["dialog"] = (str(err), "error")
+            outcome["error"] = err
+            return outcome
 
         ### reference callables from the corresponding set of nodes
         _reference_callables(self.callable_mode_nodes)
@@ -290,7 +362,6 @@ class Execution:
         ## mark the beginning of the node layout execution
         layout_exec_start = time()
 
-
         ### we can finally start executing the sorted nodes;
         ###
         ### the nodes were sorted and divided in different groups
@@ -301,6 +372,19 @@ class Execution:
         ### output to the next nodes, etc.
 
         for node in chain.from_iterable(self.node_generations):
+
+            ### stop execution as soon as requested, keeping the
+            ### results of the nodes already executed
+
+            if stop_event is not None and stop_event.is_set():
+
+                _clear_arguments(nodes_for_clearing)
+
+                outcome["status"] = "stopped"
+                outcome["status_message_key"] = "Execution stopped by user."
+                outcome["executed_count"] = len(executed_nodes)
+                outcome["graph_time"] = time() - layout_exec_start
+                return outcome
 
             ### try executing the node
 
@@ -359,16 +443,16 @@ class Execution:
 
                     if backdoor:
 
-                        node.set_visual(return_value['in_graph_visual'])
+                        node.set_visual(return_value["in_graph_visual"])
 
-                        if hasattr(node, 'loop_entering_command'):
+                        if hasattr(node, "loop_entering_command"):
 
-                            node.loop_data = return_value['loop_data']
+                            node.loop_data = return_value["loop_data"]
 
                             if node.preview_toolbar.check_button.get():
                                 node.loop_entering_command()
 
-                        output_to_send = return_value.get('output')
+                        output_to_send = return_value.get("output")
 
                     elif hasattr(node, SIDEVIZ_FROM_OUTPUT_VAR_NAME):
 
@@ -378,8 +462,8 @@ class Execution:
 
                         ###
 
-                        loop_data_retrieval_op = (
-                            getattr(node, LOOPVIZ_FROM_OUTPUT_VAR_NAME, None)
+                        loop_data_retrieval_op = getattr(
+                            node, LOOPVIZ_FROM_OUTPUT_VAR_NAME, None
                         )
 
                         if loop_data_retrieval_op:
@@ -394,7 +478,6 @@ class Execution:
                     raise RuntimeError(
                         "Error while setting visual/looping/output."
                     ) from err
-
 
                 ###
 
@@ -412,14 +495,20 @@ class Execution:
                 # append node to list of executed ones
                 executed_nodes.append(node)
 
-
             ### if an error is thrown, act according to its
             ### class
 
             except Exception as err:
 
                 ## clear all stored arguments
-                _clear_arguments(self.nodes)
+                _clear_arguments(nodes_for_clearing)
+
+                outcome["error"] = err
+                outcome["executed_count"] = len(executed_nodes)
+                outcome["graph_time"] = time() - layout_exec_start
+
+                if isinstance(err, NodeCallableError):
+                    outcome["error_node"] = err.node
 
                 ## if the error is among the ones listed
                 ## below, just notify the user via dialog,
@@ -435,14 +524,14 @@ class Execution:
                     ),
                 ):
 
-                    create_and_show_dialog(str(err), level_name="error")
+                    outcome["status"] = "error"
+                    outcome["dialog"] = (str(err), "error")
 
                 ## any other kind of error is either within the node being
                 ## executed or completely unexpected, so we take further
                 ## measures
 
                 else:
-
 
                     ## build a custom log message to be logged
                     ## depending on whether the error was caused
@@ -455,14 +544,10 @@ class Execution:
                         # error bubbled up
                         error_node = err.node
 
-                        # grab the original error
-                        original_error = err.__cause__
-
                         log_message = (
                             f"'{error_node.title_text}'() callable from node"
                             f" #{error_node.id} raised an error."
                         )
-
 
                     ## otherwise we just notify the user
                     ## with a custom error message
@@ -474,7 +559,6 @@ class Execution:
                             " execution."
                         )
 
-
                     ## log traceback
 
                     logger.exception(log_message)
@@ -482,14 +566,14 @@ class Execution:
 
                     ## notify user via dialog
 
-                    dialog_message = log_message + (
+                    dialog_message = log_message + tr(
                         " Check the user log for more info (on"
                         " graph/canvas, press <Ctrl+Shift+j> or access"
-                        " the \"Help > Show user log\" option on menubar)."
+                        ' the "Help > Show user log" option on menubar).'
                     )
 
-                    create_and_show_dialog(dialog_message, level_name='error')
-
+                    outcome["status"] = "error"
+                    outcome["dialog"] = (dialog_message, "error")
 
                 ## break out of the for-loop (stop iterating over sorted
                 ## nodes for execution)
@@ -501,16 +585,25 @@ class Execution:
         else:
 
             ### clear all stored arguments on all nodes
-            _clear_arguments(self.nodes)
+            _clear_arguments(nodes_for_clearing)
+
+            layout_exec_time = time() - layout_exec_start
+
+            ### if a stop was requested while the last node was
+            ### being executed (there's no next node where the
+            ### stop flag could be checked), honor the request
+            ### and report the execution as stopped
+
+            if stop_event is not None and stop_event.is_set():
+
+                outcome["status"] = "stopped"
+                outcome["status_message_key"] = "Execution stopped by user."
+                outcome["executed_count"] = len(executed_nodes)
+                outcome["graph_time"] = layout_exec_time
+                return outcome
 
             ### report the time taken to execute the layout in the
             ### status label
-
-            ## XXX both layout execution time and indivual
-            ## node time (as well as their sum) should also
-            ## be logged in the user logger
-
-            layout_exec_time = time() - layout_exec_start
 
             tracked_nodes_total = sum(
 
@@ -522,13 +615,20 @@ class Execution:
 
                 ## filter
                 if not getattr(
-                    node.signature_callable, 'dismiss_exec_time_tracking', False
+                    node.signature_callable, "dismiss_exec_time_tracking", False
                 )
             )
 
-            time_for_humans = friendly_delta_from_secs(tracked_nodes_total)
+            outcome["status"] = "done"
+            outcome["tracked_total"] = tracked_nodes_total
+            outcome["executed_count"] = len(executed_nodes)
+            outcome["graph_time"] = layout_exec_time
+            outcome["status_message_key"] = "Total execution time was {}"
+            outcome["status_message_args"] = (
+                friendly_delta_from_secs(tracked_nodes_total),
+            )
 
-            set_status_message(f'Total execution time was {time_for_humans}')
+        return outcome
 
     def _sort_nodes(self):
         """Sort nodes.
@@ -849,3 +949,23 @@ def _clear_arguments(nodes):
             for param_name in node.var_kind_map:
                 node.argument_map[param_name] = {}
 
+
+def present_execution_outcome(outcome):
+    """Present the outcome of an execution to the user.
+
+    Displays the dialog (if any) and sets the status message
+    (if any) encoded in the given outcome dict.
+
+    MUST be called from the main thread.
+    """
+    dialog = outcome.get("dialog")
+
+    if dialog:
+        message, level_name = dialog
+        create_and_show_dialog(message, level_name=level_name)
+
+    status_message_key = outcome.get("status_message_key")
+
+    if status_message_key:
+        args = outcome.get("status_message_args") or ()
+        set_status_message(status_message_key.format(*args))

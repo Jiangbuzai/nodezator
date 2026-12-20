@@ -77,8 +77,24 @@ def friendly_delta_from_secs(delta_in_seconds):
     '12.030usecs'
     """
     ### if zero seconds were given, return a custom string
+
     if not delta_in_seconds:
-        return "0 secs"
+
+        from ..translation import IS_CHINESE
+
+        return "0 秒" if IS_CHINESE else "0 secs"
+
+    ### whether to present unit names in Simplified Chinese
+
+    from ..translation import IS_CHINESE
+
+    zh_unit_map = {
+        "day": "天",
+        "hr": "小时",
+        "min": "分",
+        "s": "秒",
+        "msecs": "毫秒",
+    }
 
     ### if delta is negative, obtain its absolute value;
     ### also set a flag depending on whether the signal
@@ -118,7 +134,10 @@ def friendly_delta_from_secs(delta_in_seconds):
         if units_reached >= 1:
 
             ## update string
-            string += " {}{}".format(units_reached, name)
+            string += " {}{}".format(
+                units_reached,
+                zh_unit_map[name] if IS_CHINESE else name,
+            )
 
             ## update quantity with the remaining
             ## quantity
@@ -165,7 +184,7 @@ def friendly_delta_from_secs(delta_in_seconds):
             ##    many times before getting to this
             ##    instruction and we don't even use
             ##    decimal.Decimal for extra precision;
-            string += " {:.3f}usecs".format(usecs)
+            string += " {:.3f}{}".format(usecs, "微秒" if IS_CHINESE else "usecs")
 
     ### strip whitespace
     string = string.strip()

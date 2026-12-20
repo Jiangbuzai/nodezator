@@ -7,10 +7,11 @@ from .constants import TEST_SESSION_SETTINGS_KEY
 
 ### constants
 
-AVAILABLE_LANGUAGES = {
+AVAILABLE_LANGUAGES = (
+    "简体中文",
     "English",
     "Português do Brasil",
-}
+)
 
 ORDERED_SOCKET_DETECTION_GRAPHICS = (
     'assisting_line',

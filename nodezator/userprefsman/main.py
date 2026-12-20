@@ -61,8 +61,60 @@ neither custom data like recent files and bookmarks.
 ### dictionary wherein to store user preferences; initially
 ### populated with default values
 
+def detect_default_language():
+    """Return the default UI language for the current system.
+
+    Simplified Chinese is used on systems whose locale/language
+    is Chinese; English is used otherwise. The user can always
+    override this in the preferences form.
+    """
+    ### check locale related environment variables first
+
+    for var_name in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+
+        value = environ.get(var_name, "")
+
+        if value.lower().startswith(("zh", "chinese")):
+            return "简体中文"
+
+    ### then check the system default locale
+
+    try:
+        import locale
+
+        system_locale = (
+            locale.getlocale()[0]
+            or locale.getdefaultlocale()[0]
+            or ""
+        )
+
+        if system_locale.lower().startswith(("zh", "chinese")):
+            return "简体中文"
+
+    except Exception:
+        pass
+
+    ### on Windows also check the user default UI language id
+
+    if environ.get("OS", "").lower().startswith("windows"):
+
+        try:
+            import ctypes
+
+            lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+
+            # primary language id 0x04 means Chinese
+            if (lang_id & 0x3FF) == 0x04:
+                return "简体中文"
+
+        except Exception:
+            pass
+
+    return "English"
+
+
 USER_PREFS = {
-    "LANGUAGE": "English",
+    "LANGUAGE": detect_default_language(),
     "NUMBER_OF_BACKUPS": 5,
     "USER_LOGGER_MAX_LINES": 1000,
     "CUSTOM_STDOUT_MAX_LINES": 1000,

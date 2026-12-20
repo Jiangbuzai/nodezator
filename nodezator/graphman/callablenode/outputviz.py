@@ -17,6 +17,8 @@ from pygame import Surface
 
 from ...config import APP_REFS
 
+from ...translation import tr
+
 from ...appinfo import (
     VIEWER_NODE_RELATED_VAR_NAMES,
     SIDEVIZ_FROM_OUTPUT_VAR_NAME,
@@ -296,7 +298,7 @@ class OutputVisualization:
 
             loop_toggle_label = Object2D.from_surface(
                 render_text(
-                    'Loop on execution',
+                    tr('Loop on execution'),
                     font_height=FONT_HEIGHT,
                     padding=2,
                     foreground_color=NODE_LABELS,
@@ -473,9 +475,9 @@ class OutputVisualization:
             except KeyError:
 
                 raise RuntimeError(
-                    "Can't set side visual because"
+                    tr("Can't set side visual because"
                     " 'data' and/or 'hint' key can't"
-                    " be found"
+                    " be found")
                 )
 
             else:
@@ -492,14 +494,14 @@ class OutputVisualization:
                 else:
 
                     raise RuntimeError(
-                        "side visual data 'hint' must be"
-                        " 'text' or 'python_source'"
+                        tr("side visual data 'hint' must be"
+                        " 'text' or 'python_source'")
                     )
 
         else:
 
             raise RuntimeError(
-                "Can't set side visual because type is not supported"
+                tr("Can't set side visual because type is not supported")
             )
 
         ### update preview panel's image and rect's size
@@ -542,8 +544,8 @@ class OutputVisualization:
 
             create_and_show_dialog(
                 (
-                    "Node needs to be executed at least once"
-                    " to be able to display data in custom loop."
+                    tr("Node needs to be executed at least once"
+                    " to be able to display data in custom loop.")
                 ),
                 level_name='info',
             )
@@ -579,9 +581,9 @@ class OutputVisualization:
 
                         create_and_show_dialog(
                             (
-                                "Can't display loop data because"
+                                tr("Can't display loop data because"
                                 " 'data' and/or 'hint' key can't"
-                                " be found"
+                                " be found")
                             ),
                             level_name='error',
                         )
@@ -616,8 +618,8 @@ class OutputVisualization:
 
                             create_and_show_dialog(
                                 (
-                                    "loop data 'hint' must be "
-                                    "'text' or 'python_source'"
+                                    tr("loop data 'hint' must be "
+                                    "'text' or 'python_source'")
                                 ),
                                 level_name='error',
                             )
@@ -625,7 +627,7 @@ class OutputVisualization:
                 else:
 
                     create_and_show_dialog(
-                        "Can't display loop data because type is not supported",
+                        tr("Can't display loop data because type is not supported"),
                         level_name='error',
                     )
 
@@ -634,7 +636,7 @@ class OutputVisualization:
                 ## log traceback
 
                 log_message = (
-                    "An error occurred when trying to visualize loop data."
+                    tr("An error occurred when trying to visualize loop data.")
                 )
 
                 logger.exception(log_message)
@@ -654,8 +656,8 @@ class OutputVisualization:
 
             create_and_show_dialog(
                 (
-                    "Node needs to be executed at least once"
-                    " to be able to display visual in loop."
+                    tr("Node needs to be executed at least once"
+                    " to be able to display visual in loop.")
                 ),
                 level_name='info',
             )
@@ -874,7 +876,7 @@ def preview_toolbar_svg_repr(toolbar):
             },
         )
 
-        loop_on_execution_text.text = 'Loop on execution'
+        loop_on_execution_text.text = tr('Loop on execution')
         g.append(loop_on_execution_text)
 
         ### check button

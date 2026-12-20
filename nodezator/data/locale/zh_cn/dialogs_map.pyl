@@ -1,0 +1,114 @@
+{
+  'close_file_dialog' : {
+    'message' : "当前文件有未保存的更改，确定要关闭文件吗？",
+    'buttons' : [
+      ["放弃更改", 'close'],
+      ["保存并关闭", 'save_and_close'],
+      ["取消关闭文件", None]
+    ],
+    'level_name': 'warning',
+  },
+  'quit_app_dialog' : {
+    'message' : "当前文件有未保存的更改，确定要退出程序吗？",
+    'buttons' : [
+      ["放弃更改", 'quit'],
+      ["取消退出", None]
+    ],
+    'level_name': 'warning',
+  },
+  "swap_exists_dialog" : {
+    'message' : "检测到该文件正在或曾被编辑的残留数据：可能是（1）程序上次编辑该文件时意外崩溃，或（2）另一个程序实例可能正在编辑同一文件。您希望如何处理？",
+    'buttons' : [
+      ["加载原始文件", "load_original"],
+      ["加载已编辑的文件", "load_swap"],
+      ["取消加载任何文件", None]
+    ],
+    'level_name': 'warning',
+  },
+  "create_new_while_unsaved_dialog" : {
+    'message' : "您即将加载一个新文件，但当前文件有未保存的更改。您希望如何处理？",
+    'buttons' : [
+      ["仍然打开新文件", "open_new"],
+      ["先保存当前文件，再打开新文件", "save_first"],
+      ["中止新建并加载新文件", None]
+    ],
+    'level_name': 'warning',
+  },
+  "replace_existing_file_dialog" : {
+    'message' : "您提供的路径上已存在同名文件。您希望如何处理？",
+    'buttons' : [
+      ["中止新建并加载新文件", "abort"],
+      ["用新文件替换", "replace"]
+    ],
+    'level_name': 'warning',
+  },
+  "open_new_while_unsaved_dialog" : {
+    'message' : "您即将打开一个新文件，但当前文件有未保存的更改。您希望如何处理？",
+    'buttons' : [
+      ["仍然打开新文件", "open new"],
+      ["先保存当前文件，再打开新文件", "save first"],
+      ["中止打开新文件", None]
+    ],
+    'level_name': 'warning',
+  },
+  "reload_unsaved_dialog" : {
+    'message' : "您即将重新加载当前文件，但它有未保存的更改。继续操作将丢失这些更改。您希望如何处理？",
+    'buttons' : [
+      ["仍然重新加载文件", 'reload'],
+      ["中止重新加载", None]
+    ],
+    'level_name': 'warning',
+  },
+  "missing_node_packs_dialog" : {
+    'message' : "要打开的文件没有提供节点包路径。您希望如何处理？",
+    'buttons' : [
+      ["选择节点包", 'select'],
+      ["取消加载文件", None]
+    ],
+    'level_name': 'warning',
+  },
+  "cancelled_file_loading_dialog" : {
+    'message' : "文件加载操作已取消。",
+    'level_name': 'info',
+  },
+  "inexistent_node_pack_dialog" : {
+    'message' : "文件中关联的至少一个节点包不存在。您希望如何处理？",
+    'buttons' : [
+      ["选择其他节点包", 'select'],
+      ["取消加载文件", None]
+    ],
+    'level_name': 'warning',
+  },
+  "is_not_dir_node_packs_dialog" : {
+    'message' : "至少一个节点包的路径不是目录。您希望如何处理？",
+    'buttons' : [
+      ["选择其他节点包", 'select'],
+      ["取消加载文件", None]
+    ],
+    'level_name': 'warning',
+  },
+  "empty_node_packs_dialog" : {
+    'message' : "至少一个节点包中没有脚本文件。您希望如何处理？",
+    'buttons' : [
+      ["选择其他节点包", 'select'],
+      ["取消加载文件", None]
+    ],
+    'level_name': 'warning',
+  },
+  "node_callable_error_dialog" : {
+    'message' : "节点 #{} 的可调用对象 '{}'() 执行失败，错误信息：<<{}: {}>>。",
+    'level_name': 'error',
+  },
+  "expected_single_path_dialog" : {
+    'message' : "只应提供一个路径，但收到了多个，操作已取消。",
+    'level_name': 'warning',
+  },
+  "only_directories_dialog" : {
+    'message' : "只能提供目录路径。",
+    'level_name': 'warning',
+  },
+  "error_while_loading_node_packs_dialog" : {
+    'message' : "加载节点包时发生一个或多个错误。请查看用户日志了解详情（按 Ctrl+Shift+J，或选择菜单“帮助 > 查看用户日志”）。",
+    'level_name': 'error',
+  },
+}
