@@ -5,7 +5,7 @@
 
 from ..config import APP_REFS
 
-from ..translation import TRANSLATION_HOLDER as t
+from ..translation import TRANSLATION_HOLDER as t, tr
 
 from ..pygamesetup import SCREEN
 
@@ -147,7 +147,7 @@ class SplashScreen(SplashScreenOperations):
 
         self.release_level_label = Object2D.from_surface(
             surface=render_text(
-                text=APP_VERSION.release_level,
+                text=tr(APP_VERSION.release_level),
                 ## different text settings for
                 ## release level
                 **RELEASE_LEVEL_TEXT_SETTINGS,

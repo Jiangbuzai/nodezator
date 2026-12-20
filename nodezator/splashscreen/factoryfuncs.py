@@ -223,7 +223,7 @@ def get_project_link_objs():
             "https://github.com/IndieSmiths/nodezator",
         ),
         (
-            "Discussions/forum",
+            tr("Discussions/forum"),
             "https://github.com/IndieSmiths/nodezator/discussions",
         ),
         (

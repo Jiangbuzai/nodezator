@@ -246,4 +246,6 @@
   "Can't execute given nodes because they are all commented out.": '无法执行指定的节点：它们全部被注释掉了。',
   ' Check the user log for more info (on graph/canvas, press <Ctrl+Shift+j> or access the "Help > Show user log" option on menubar).': ' 更多信息请查看用户日志（在画布上按 Ctrl+Shift+j，或在菜单栏选择“帮助 > 显示用户日志”）。',
   'Graph executed at {} (local date/time)': '图形执行于 {}（本地时间）',
+  'release_candidate': '候选发布版',
+  'Discussions/forum': '讨论区 / 论坛',
 }
